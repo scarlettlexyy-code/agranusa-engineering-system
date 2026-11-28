@@ -18,7 +18,15 @@
       "destination": "/frontend/public/icons/$1"
     },
     {
-      "source": "/((?!api/|icons/|src/|public/|sw.js|manifest.json|offline.html).*)",
+      "source": "/form",
+      "destination": "/frontend/form.html"
+    },
+    {
+      "source": "/form.html",
+      "destination": "/frontend/form.html"
+    },
+    {
+      "source": "/((?!api/|icons/|src/|public/|sw.js|manifest.json|offline.html|form|form.html).*)",
       "destination": "/frontend/index.html"
     }
   ],

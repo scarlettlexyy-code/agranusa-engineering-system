@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Form Input Tim — Agranusa Engineering</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#00342b",
+            "primary-container": "#004d40",
+            "on-primary": "#ffffff",
+            "secondary": "#006c49",
+            "secondary-container": "#6cf8bb",
+            "on-secondary-container": "#00714d",
+            "surface": "#f7faf9",
+            "surface-container-low": "#f1f4f3",
+            "surface-container": "#ebeeed",
+            "on-surface": "#181c1c",
+            "outline": "#707975",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error-container": "#93000a"
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f4f3; }
+  </style>
+</head>
+<body class="text-on-surface antialiased min-h-screen flex flex-col">
+
+  <!-- Top Branding Header -->
+  <header class="bg-primary-container text-white px-4 sm:px-6 py-4 shadow-md sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-secondary-container flex items-center justify-center text-on-secondary-container shrink-0">
+          <span class="material-symbols-outlined text-[22px]">villa</span>
+        </div>
+        <div>
+          <h1 class="text-[16px] sm:text-[18px] font-bold leading-tight">Agranusa Engineering — Form Tim</h1>
+          <p class="text-[11.5px] text-secondary-container/90">Data otomatis tersimpan ke Google Sheets & Dashboard</p>
+        </div>
+      </div>
+      <div class="text-right hidden sm:block">
+        <span id="form-today-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[11.5px] font-semibold">
+          <span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
+          <span id="form-date-text">-</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 flex flex-col gap-5">
+
+    <!-- Form Tab Switcher -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white p-2 rounded-2xl border border-surface-container shadow-sm">
+      <button id="btn-tab-wo" onclick="switchFormTab('wo')" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-[12.5px] font-bold transition-all bg-primary text-white shadow-sm">
+        <span class="material-symbols-outlined text-[18px]">assignment_add</span>
+        <span>Work Order</span>
+      </button>
+      <button id="btn-tab-activity" onclick="switchFormTab('activity')" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-[12.5px] font-bold transition-all text-outline hover:bg-surface-container-low">
+        <span class="material-symbols-outlined text-[18px]">engineering</span>
+        <span>Aktivitas</span>
+      </button>
+      <button id="btn-tab-energy" onclick="switchFormTab('energy')" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-[12.5px] font-bold transition-all text-outline hover:bg-surface-container-low">
+        <span class="material-symbols-outlined text-[18px]">bolt</span>
+        <span>Energi Harian</span>
+      </button>
+      <button id="btn-tab-repair" onclick="switchFormTab('repair')" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-[12.5px] font-bold transition-all text-outline hover:bg-surface-container-low">
+        <span class="material-symbols-outlined text-[18px]">build_circle</span>
+        <span>Rusak / Asset</span>
+      </button>
+    </div>
+
+    <!-- PANEL 1: WORK ORDER -->
+    <section id="panel-wo" class="form-panel bg-white rounded-2xl p-5 sm:p-6 border border-surface-container shadow-sm">
+      <div class="mb-4 pb-3 border-b border-surface-container">
+        <h2 class="text-[17px] font-bold text-primary">Laporan Work Order (Keluhan / Permintaan)</h2>
+        <p class="text-[12px] text-outline mt-0.5">Untuk laporan dari FO, Housekeeping, Security, Villa Manager, F&B, atau Engineering.</p>
+      </div>
+      <form onsubmit="submitTeamWO(event)" class="flex flex-col gap-4 text-[13px]">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Tanggal *</label>
+            <input id="wo-date" type="date" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Departemen Pelapor *</label>
+            <select id="wo-dept" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
+              <option value="Housekeeping">Housekeeping (HK)</option>
+              <option value="Front Office">Front Office (FO)</option>
+              <option value="Security">Security</option>
+              <option value="Villa Manager">Villa Manager</option>
+              <option value="F&B / Kitchen">F&B / Kitchen</option>
+              <option value="Engineering Internal">Engineering Internal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Lokasi / Villa / Kamar *</label>
+            <input id="wo-loc" type="text" required placeholder="Contoh: Kamar 303, Villa 05, Lobby" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Kategori Pekerjaan *</label>
+            <select id="wo-cat" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
+              <option value="Mechanical">Mechanical (AC, Pompa, Chiller)</option>
+              <option value="Electrical">Electrical (Lampu, Panel, Genset)</option>
+              <option value="Plumbing">Plumbing (Air, Kran, Pipa)</option>
+              <option value="Civil">Civil (Bangunan, Kayu, Cat)</option>
+              <option value="IT">IT (WiFi, CCTV, TV)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Judul Keluhan / Pekerjaan *</label>
+          <input id="wo-title" type="text" required placeholder="Contoh: AC kamar tidur bocor air / Lampu teras mati" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Prioritas</label>
+            <select id="wo-prio" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
+              <option value="Normal">Normal</option>
+              <option value="High">High</option>
+              <option value="Urgent">Urgent (Tamu Terdampak)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">PIC Teknisi (Opsional)</label>
+            <input id="wo-pic" type="text" placeholder="Nama teknisi / kosongkan" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Status</label>
+            <select id="wo-status" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
+              <option value="Open">Open (Baru)</option>
+              <option value="In Progress">In Progress (Dikerjakan)</option>
+              <option value="Completed">Completed (Selesai)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Barang / Material Terpakai (Opsional)</label>
+          <input id="wo-mat" type="text" placeholder="Pisahkan dengan koma, misal: Seal Tape, Bohlam LED 12W" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+        </div>
+
+        <div>
+          <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Catatan Tambahan</label>
+          <textarea id="wo-notes" rows="2" placeholder="Detail keluhan atau keterangan tambahan..." class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-primary hover:bg-primary-container text-white font-bold text-[14px] shadow-sm transition-all flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[20px]">send</span>
+          <span>Kirim Work Order ke Google Sheet</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- PANEL 2: AKTIVITAS TEKNISI -->
+    <section id="panel-activity" class="form-panel hidden bg-white rounded-2xl p-5 sm:p-6 border border-surface-container shadow-sm">
+      <div class="mb-4 pb-3 border-b border-surface-container">
+        <h2 class="text-[17px] font-bold text-primary">Input Aktivitas Harian Teknisi</h2>
+        <p class="text-[12px] text-outline mt-0.5">Catat pekerjaan harian/maintenance yang dikerjakan oleh tim Engineering.</p>
+      </div>
+      <form onsubmit="submitTeamActivity(event)" class="flex flex-col gap-4 text-[13px]">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Tanggal Pekerjaan *</label>
+            <input id="act-date" type="date" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Kategori Pekerjaan *</label>
+            <select id="act-cat" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
+              <option value="Mechanical">Mechanical</option>
+              <option value="Electrical">Electrical</option>
+              <option value="Plumbing">Plumbing</option>
+              <option value="Civil">Civil</option>
+              <option value="IT">IT</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Nama Pekerjaan *</label>
+            <input id="act-name" type="text" required placeholder="Contoh: Service rutin AC & cuci filter" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Lokasi / Villa *</label>
+            <input id="act-loc" type="text" required placeholder="Contoh: Villa 08 / Central Plant" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Nama Teknisi yang Mengerjakan *</label>
+          <input id="act-workers" type="text" required placeholder="Contoh: Wayan G., Made S. (pisahkan dengan koma)" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Status *</label>
+            <select id="act-status" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
+              <option value="Done">Done (Selesai)</option>
+              <option value="In Progress">In Progress (Berjalan)</option>
+              <option value="Pending">Pending (Tertunda)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Barang / Material Terpakai</label>
+            <input id="act-mat" type="text" placeholder="Contoh: Freon R32, Seal Tape" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Catatan / Keterangan</label>
+          <textarea id="act-notes" rows="2" placeholder="Hasil pengecekan atau kendala..." class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-primary hover:bg-primary-container text-white font-bold text-[14px] shadow-sm transition-all flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[20px]">send</span>
+          <span>Simpan Aktivitas ke Google Sheet</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- PANEL 3: ENERGI HARIAN -->
+    <section id="panel-energy" class="form-panel hidden bg-white rounded-2xl p-5 sm:p-6 border border-surface-container shadow-sm">
+      <div class="mb-4 pb-3 border-b border-surface-container">
+        <h2 class="text-[17px] font-bold text-primary">Input Pemakaian Energi Harian</h2>
+        <p class="text-[12px] text-outline mt-0.5">Isi angka pemakaian hari ini (isi yang dipakai saja, kosongkan jika tidak ada).</p>
+      </div>
+      <form onsubmit="submitTeamEnergy(event)" class="flex flex-col gap-4 text-[13px]">
+        <div>
+          <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Tanggal Pencatatan *</label>
+          <input id="eng-date" type="date" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-3.5 rounded-xl bg-surface-container-low/70 border border-surface-container">
+            <label class="block text-[11.5px] font-bold text-primary uppercase mb-1">Listrik PLN (kWh)</label>
+            <input id="eng-listrik" type="number" step="0.1" min="0" placeholder="Contoh: 920" class="w-full p-2.5 rounded-xl bg-white border border-surface-container focus:border-secondary focus:outline-none font-bold"/>
+          </div>
+          <div class="p-3.5 rounded-xl bg-surface-container-low/70 border border-surface-container">
+            <label class="block text-[11.5px] font-bold text-primary uppercase mb-1">Air PDAM (m³)</label>
+            <input id="eng-air" type="number" step="0.1" min="0" placeholder="Contoh: 62" class="w-full p-2.5 rounded-xl bg-white border border-surface-container focus:border-secondary focus:outline-none font-bold"/>
+          </div>
+          <div class="p-3.5 rounded-xl bg-surface-container-low/70 border border-surface-container">
+            <label class="block text-[11.5px] font-bold text-primary uppercase mb-1">Fuel Genset (Liter)</label>
+            <input id="eng-fuel" type="number" step="0.1" min="0" placeholder="Contoh: 35" class="w-full p-2.5 rounded-xl bg-white border border-surface-container focus:border-secondary focus:outline-none font-bold"/>
+          </div>
+          <div class="p-3.5 rounded-xl bg-surface-container-low/70 border border-surface-container">
+            <label class="block text-[11.5px] font-bold text-primary uppercase mb-1">Gas LPG (kg)</label>
+            <input id="eng-gas" type="number" step="0.1" min="0" placeholder="Contoh: 30" class="w-full p-2.5 rounded-xl bg-white border border-surface-container focus:border-secondary focus:outline-none font-bold"/>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Catatan (Opsional)</label>
+          <input id="eng-notes" type="text" placeholder="Keterangan kondisi meteran atau operasional..." class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-primary hover:bg-primary-container text-white font-bold text-[14px] shadow-sm transition-all flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[20px]">send</span>
+          <span>Simpan Pemakaian Energi ke Google Sheet</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- PANEL 4: LAPOR KERUSAKAN / PERBAIKAN ASSET -->
+    <section id="panel-repair" class="form-panel hidden bg-white rounded-2xl p-5 sm:p-6 border border-surface-container shadow-sm">
+      <div class="mb-4 pb-3 border-b border-surface-container">
+        <h2 class="text-[17px] font-bold text-primary">Lapor Kerusakan / Perbaikan Asset</h2>
+        <p class="text-[12px] text-outline mt-0.5">Catat kerusakan barang/mesin villa & tindak lanjut perbaikannya.</p>
+      </div>
+      <form onsubmit="submitTeamRepair(event)" class="flex flex-col gap-4 text-[13px]">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Pilih Asset (atau ketik manual di bawah)</label>
+            <select id="rep-asset-select" onchange="onTeamRepairAssetSelect()" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
+              <option value="">-- Ketik Manual / Pilih Asset --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Nama Asset *</label>
+            <input id="rep-asset-name" type="text" required placeholder="Contoh: AC Daikin Villa 05 / Pompa Kolam" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Lokasi Asset *</label>
+            <input id="rep-loc" type="text" required placeholder="Contoh: Villa 05 - Living Room" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Tanggal Diketahui Rusak *</label>
+            <input id="rep-reported-date" type="date" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Kerusakan / Penyebab *</label>
+          <textarea id="rep-damage" rows="2" required placeholder="Jelaskan gejala kerusakan..." class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Ditangani Oleh</label>
+            <select id="rep-by-type" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
+              <option value="Tim Engineering">Tim Engineering</option>
+              <option value="Vendor">Vendor</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Nama Teknisi / Vendor</label>
+            <input id="rep-by-name" type="text" placeholder="Contoh: Wayan G." class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Status</label>
+            <select id="rep-status" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
+              <option value="Sedang Dikerjakan">Sedang Dikerjakan</option>
+              <option value="Menunggu Sparepart">Menunggu Sparepart</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-primary hover:bg-primary-container text-white font-bold text-[14px] shadow-sm transition-all flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[20px]">send</span>
+          <span>Kirim Laporan Kerusakan ke Google Sheet</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Submission History Log (Session) -->
+    <section id="recent-submissions" class="hidden bg-white rounded-2xl p-4 border border-secondary/30 shadow-sm">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[12px] font-bold text-secondary flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[17px]">check_circle</span>
+          <span>Terkirim ke Google Sheet (Sesi Ini)</span>
+        </span>
+      </div>
+      <div id="recent-submissions-list" class="flex flex-col gap-1.5 text-[12px]"></div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-primary text-white shadow-lg flex items-center gap-2 text-[13px] font-semibold">
+    <span class="material-symbols-outlined text-[19px]" id="toast-icon">check_circle</span>
+    <span id="toast-msg">Berhasil!</span>
+  </div>
+
+  <script>
+    const API_ENDPOINT = '/api/gas';
+    const ID_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    let loadedAssets = [];
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatDateID(iso) {
+      const [y, m, d] = iso.split('-');
+      return `${d} ${ID_MONTHS_SHORT[parseInt(m, 10) - 1]} ${y}`;
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      const m = document.getElementById('toast-msg');
+      const ic = document.getElementById('toast-icon');
+      m.innerText = msg;
+      t.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl text-white shadow-lg flex items-center gap-2 text-[13px] font-semibold ${isError ? 'bg-error' : 'bg-primary'}`;
+      ic.innerText = isError ? 'error' : 'check_circle';
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3800);
+    }
+
+    function logSubmission(type, detail) {
+      const box = document.getElementById('recent-submissions');
+      const list = document.getElementById('recent-submissions-list');
+      box.classList.remove('hidden');
+      const div = document.createElement('div');
+      div.className = 'p-2 rounded-lg bg-surface-container-low flex items-center justify-between';
+      div.innerHTML = `<span><strong class="text-primary">${type}:</strong> ${detail}</span><span class="text-[10.5px] text-secondary font-bold">Tersimpan</span>`;
+      list.prepend(div);
+    }
+
+    async function callApi(action, payload) {
+      const res = await fetch(API_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, payload })
+      });
+      if (!res.ok) throw new Error('Gagal menghubungi server Google Sheets');
+      return await res.json();
+    }
+
+    window.switchFormTab = function(tab) {
+      document.querySelectorAll('.form-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('bg-primary', 'text-white', 'shadow-sm');
+        b.classList.add('text-outline');
+      });
+      const panel = document.getElementById('panel-' + tab);
+      const btn = document.getElementById('btn-tab-' + tab);
+      if (panel) panel.classList.remove('hidden');
+      if (btn) {
+        btn.classList.add('bg-primary', 'text-white', 'shadow-sm');
+        btn.classList.remove('text-outline');
+      }
+    };
+
+    window.submitTeamWO = async function(e) {
+      e.preventDefault();
+      const date = document.getElementById('wo-date').value;
+      const payload = {
+        order_date: date,
+        reporting_period: date.substring(0, 7),
+        department: document.getElementById('wo-dept').value,
+        location_id: document.getElementById('wo-loc').value.trim(),
+        job_category: document.getElementById('wo-cat').value,
+        title: document.getElementById('wo-title').value.trim(),
+        priority: document.getElementById('wo-prio').value,
+        pic_technician: document.getElementById('wo-pic').value.trim() || 'Belum Ditugaskan',
+        status: document.getElementById('wo-status').value,
+        materials_used: document.getElementById('wo-mat').value.trim(),
+        notes: document.getElementById('wo-notes').value.trim()
+      };
+      try {
+        showToast('Mengirim Work Order ke Google Sheet...');
+        await callApi('workorder.create', payload);
+        showToast('Work Order berhasil disimpan ke Google Sheet!');
+        logSubmission('Work Order', `${payload.title} (${payload.location_id})`);
+        e.target.reset();
+        document.getElementById('wo-date').value = getTodayISO();
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, true);
+      }
+    };
+
+    window.submitTeamActivity = async function(e) {
+      e.preventDefault();
+      const date = document.getElementById('act-date').value;
+      const workersRaw = document.getElementById('act-workers').value;
+      const workers = workersRaw.split(',').map(w => w.trim()).filter(Boolean);
+      const payload = {
+        activity_date: date,
+        reporting_period: date.substring(0, 7),
+        input_mode: 'Daily',
+        job_category: document.getElementById('act-cat').value,
+        job_name: document.getElementById('act-name').value.trim(),
+        location_id: document.getElementById('act-loc').value.trim(),
+        workers,
+        status: document.getElementById('act-status').value,
+        materials_used: document.getElementById('act-mat').value.trim(),
+        notes: document.getElementById('act-notes').value.trim()
+      };
+      try {
+        showToast('Menyimpan aktivitas ke Google Sheet...');
+        await callApi('activity.create', payload);
+        showToast('Aktivitas berhasil disimpan ke Google Sheet!');
+        logSubmission('Aktivitas', `${payload.job_name} (${payload.location_id})`);
+        e.target.reset();
+        document.getElementById('act-date').value = getTodayISO();
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, true);
+      }
+    };
+
+    window.submitTeamEnergy = async function(e) {
+      e.preventDefault();
+      const date = document.getElementById('eng-date').value;
+      const notes = document.getElementById('eng-notes').value.trim();
+      const items = [];
+      const addIf = (id, cat) => {
+        const val = parseFloat(document.getElementById(id).value);
+        if (!isNaN(val) && val > 0) {
+          items.push({ category: cat, record_date: date, input_method: 'Daily Usage', usage_value: val, validation_status: 'Valid', notes });
+        }
+      };
+      addIf('eng-listrik', 'Listrik PLN');
+      addIf('eng-air', 'Air PDAM');
+      addIf('eng-fuel', 'Fuel Genset');
+      addIf('eng-gas', 'Gas LPG');
+      if (items.length === 0) {
+        showToast('Isi minimal satu angka pemakaian energi!', true);
+        return;
+      }
+      try {
+        showToast('Menyimpan data energi ke Google Sheet...');
+        await callApi('energy.createBatch', { items });
+        showToast(`${items.length} data energi berhasil disimpan ke Google Sheet!`);
+        logSubmission('Energi Harian', `${items.map(i => `${i.category}: ${i.usage_value}`).join(', ')}`);
+        e.target.reset();
+        document.getElementById('eng-date').value = getTodayISO();
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, true);
+      }
+    };
+
+    window.onTeamRepairAssetSelect = function() {
+      const sel = document.getElementById('rep-asset-select');
+      const asset = loadedAssets.find(a => a.asset_id === sel.value);
+      if (asset) {
+        document.getElementById('rep-asset-name').value = asset.asset_name || '';
+        document.getElementById('rep-loc').value = asset.location_id || '';
+      }
+    };
+
+    window.submitTeamRepair = async function(e) {
+      e.preventDefault();
+      const selVal = document.getElementById('rep-asset-select').value;
+      const repDate = document.getElementById('rep-reported-date').value;
+      const payload = {
+        asset_id: selVal || 'MANUAL',
+        asset_name: document.getElementById('rep-asset-name').value.trim(),
+        location_id: document.getElementById('rep-loc').value.trim(),
+        damage_description: document.getElementById('rep-damage').value.trim(),
+        reported_date: repDate,
+        repaired_date: repDate,
+        repaired_by_type: document.getElementById('rep-by-type').value,
+        repaired_by_name: document.getElementById('rep-by-name').value.trim() || '-',
+        repair_cost: 0,
+        status: document.getElementById('rep-status').value,
+        notes: 'Diinput melalui Form Tim'
+      };
+      try {
+        showToast('Mengirim laporan perbaikan ke Google Sheet...');
+        await callApi('asset.repairCreate', payload);
+        showToast('Laporan perbaikan asset berhasil disimpan!');
+        logSubmission('Perbaikan Asset', `${payload.asset_name} (${payload.location_id})`);
+        e.target.reset();
+        document.getElementById('rep-reported-date').value = getTodayISO();
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, true);
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const today = getTodayISO();
+      document.getElementById('form-date-text').innerText = formatDateID(today);
+      ['wo-date', 'act-date', 'eng-date', 'rep-reported-date'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = today;
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab');
+      if (['wo', 'activity', 'energy', 'repair'].includes(tabParam)) {
+        switchFormTab(tabParam);
+      }
+
+      try {
+        const res = await callApi('asset.list', {});
+        if (res && res.success && Array.isArray(res.data)) {
+          loadedAssets = res.data;
+          const sel = document.getElementById('rep-asset-select');
+          res.data.forEach(a => {
+            const opt = document.createElement('option');
+            opt.value = a.asset_id;
+            opt.innerText = `${a.asset_name} (${a.location_id})`;
+            sel.appendChild(opt);
+          });
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>

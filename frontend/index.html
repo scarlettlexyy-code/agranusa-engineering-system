@@ -130,6 +130,10 @@
         </button>
 
         <div class="text-[10.5px] uppercase tracking-wider text-on-primary-container/80 px-3 pt-4 pb-1 font-semibold">System</div>
+        <button onclick="openTeamFormLinksModal()" class="nav-item text-on-primary/85 hover:bg-primary/80 hover:text-white flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-left w-full">
+          <span class="material-symbols-outlined text-[20px]">share</span>
+          <span>Link Form Tim</span>
+        </button>
         <button onclick="navigateTo('settings')" data-path="settings" class="nav-item text-on-primary/85 hover:bg-primary/80 hover:text-white flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-left w-full">
           <span class="material-symbols-outlined text-[20px]">settings</span>
           <span>Settings & Master Data</span>
@@ -2841,6 +2845,59 @@
     </div>
   </div>
 
+  <!-- MODAL: LINK FORM TIM & GOOGLE SHEET -->
+  <div id="modal-team-form-links" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-xl shadow-2xl border border-surface-container overflow-hidden">
+      <div class="px-6 py-4 bg-primary text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-secondary-fixed">share</span>
+          <h3 class="text-[16px] font-bold">Bagikan Link Form Tim & Google Sheet</h3>
+        </div>
+        <button onclick="closeModal('modal-team-form-links')" class="p-1 rounded-lg hover:bg-white/10"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="p-6 flex flex-col gap-4 text-[13px]">
+        <p class="text-[12.5px] text-outline">Kirimkan link di bawah ke grup WhatsApp tim agar bisa langsung mengisi laporan dari HP atau laptop. Semua data otomatis masuk ke Google Sheets & Dashboard.</p>
+
+        <div class="p-3.5 rounded-2xl bg-secondary-container/25 border border-secondary/25 flex flex-col gap-2">
+          <div class="text-[11px] font-bold uppercase text-primary">Link Utama Form Tim (Semua Modul)</div>
+          <div class="flex items-center gap-2">
+            <input id="team-form-main-url" type="text" readonly class="flex-1 p-2 rounded-xl bg-white border border-surface-container text-[12px] font-mono text-primary"/>
+            <button onclick="copyLinkInput('team-form-main-url')" class="px-3 py-2 rounded-xl bg-primary text-white text-[12px] font-bold hover:bg-primary-container shrink-0">Salin</button>
+            <a id="team-form-open-btn" href="/form" target="_blank" class="px-3 py-2 rounded-xl bg-secondary text-white text-[12px] font-bold hover:opacity-90 shrink-0">Buka</a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="copyTabFormLink('wo')" class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-left transition-all">
+            <div class="text-[12px] font-bold text-primary">📋 Salin Link Work Order</div>
+            <div class="text-[10.5px] text-outline">Khusus keluhan dept (FO/HK/dll)</div>
+          </button>
+          <button onclick="copyTabFormLink('activity')" class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-left transition-all">
+            <div class="text-[12px] font-bold text-primary">🔧 Salin Link Aktivitas</div>
+            <div class="text-[10.5px] text-outline">Input pekerjaan harian teknisi</div>
+          </button>
+          <button onclick="copyTabFormLink('energy')" class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-left transition-all">
+            <div class="text-[12px] font-bold text-primary">⚡ Salin Link Energi Harian</div>
+            <div class="text-[10.5px] text-outline">Input Listrik, Air, Fuel, Gas</div>
+          </button>
+          <button onclick="copyTabFormLink('repair')" class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-left transition-all">
+            <div class="text-[12px] font-bold text-primary">🛠️ Salin Link Rusak Asset</div>
+            <div class="text-[10.5px] text-outline">Lapor kerusakan mesin/barang</div>
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-surface-container flex flex-col gap-2">
+          <div class="text-[11px] font-bold uppercase text-outline">Link Google Sheet Database Langsung</div>
+          <div class="flex items-center gap-2">
+            <input id="team-gsheet-url" type="text" readonly value="Memuat link Google Sheet..." class="flex-1 p-2 rounded-xl bg-surface-container-low border border-surface-container text-[12px] font-mono text-on-surface"/>
+            <button onclick="copyLinkInput('team-gsheet-url')" class="px-3 py-2 rounded-xl bg-surface-container-high text-primary text-[12px] font-bold hover:bg-surface-dim shrink-0">Salin</button>
+            <a id="team-gsheet-open-btn" href="#" target="_blank" class="hidden px-3 py-2 rounded-xl bg-secondary text-white text-[12px] font-bold shrink-0">Buka Sheet</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-primary text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-[13px] border border-secondary/30 transition-all">
     <span class="material-symbols-outlined text-secondary-fixed text-[20px]" id="toast-icon">check_circle</span>
@@ -2961,6 +3018,61 @@
       const purPeriodInput = document.getElementById('purchase-period');
       if (purPeriodInput) purPeriodInput.value = curPeriod;
     }
+
+    window.openTeamFormLinksModal = async function() {
+      const baseOrigin = window.location.protocol.startsWith('http')
+        ? window.location.origin
+        : 'https://agranusa-engineering-system.vercel.app';
+      const mainUrl = `${baseOrigin}/form`;
+      const mainInput = document.getElementById('team-form-main-url');
+      if (mainInput) mainInput.value = mainUrl;
+      const openBtn = document.getElementById('team-form-open-btn');
+      if (openBtn) openBtn.href = mainUrl;
+
+      const modal = document.getElementById('modal-team-form-links');
+      if (modal) modal.classList.remove('hidden');
+
+      const sheetInput = document.getElementById('team-gsheet-url');
+      const sheetOpenBtn = document.getElementById('team-gsheet-open-btn');
+      try {
+        const res = await ApiClient.call('system.getLinks', {});
+        if (res && res.success && res.sheetUrl) {
+          if (sheetInput) sheetInput.value = res.sheetUrl;
+          if (sheetOpenBtn) {
+            sheetOpenBtn.href = res.sheetUrl;
+            sheetOpenBtn.classList.remove('hidden');
+          }
+        } else if (sheetInput) {
+          sheetInput.value = 'Hubungkan GAS Web App untuk menampilkan URL Google Sheet';
+        }
+      } catch (e) {
+        if (sheetInput) sheetInput.value = 'Belum terhubung ke server GAS';
+      }
+    };
+
+    window.copyLinkInput = function(inputId) {
+      const el = document.getElementById(inputId);
+      if (!el || !el.value) return;
+      navigator.clipboard.writeText(el.value).then(() => {
+        showToast('Link berhasil disalin ke clipboard!');
+      }).catch(() => {
+        el.select();
+        document.execCommand('copy');
+        showToast('Link berhasil disalin!');
+      });
+    };
+
+    window.copyTabFormLink = function(tab) {
+      const baseOrigin = window.location.protocol.startsWith('http')
+        ? window.location.origin
+        : 'https://agranusa-engineering-system.vercel.app';
+      const url = `${baseOrigin}/form?tab=${tab}`;
+      navigator.clipboard.writeText(url).then(() => {
+        showToast(`Link Form (${tab.toUpperCase()}) disalin! Siap kirim ke tim.`);
+      }).catch(() => {
+        showToast(`Link: ${url}`);
+      });
+    };
 
     // ========================================================
     // API CLIENT & LOCAL REACTIVE STATE ENGINE

@@ -1056,6 +1056,15 @@ function dispatchAction(action, payload) {
       return { success: true, period: period, totalFindings: data.length, findings: data };
     }
 
+    case 'system.getLinks': {
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      return {
+        success: true,
+        sheetUrl: ss.getUrl(),
+        sheetName: ss.getName()
+      };
+    }
+
     case 'database.init': {
       ensureAllNewTabs();
       return { success: true, message: 'Database 18 tab berhasil diverifikasi & siap terhubung!' };
