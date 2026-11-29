@@ -94,7 +94,7 @@
           <span class="material-symbols-outlined text-[20px]">grid_view</span>
           <span>Dashboard</span>
         </button>
-        <button onclick="navigateTo('activity-report'); switchActivityTab('activity');" data-path="activity-report" class="nav-item text-on-primary/85 hover:bg-primary/80 hover:text-white flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-left w-full">
+        <button onclick="navigateTo('activity-report'); switchActivityTab('wo');" data-path="activity-report" class="nav-item text-on-primary/85 hover:bg-primary/80 hover:text-white flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-left w-full">
           <span class="material-symbols-outlined text-[20px]">assignment</span>
           <span>Activity & Work Order</span>
         </button>
@@ -566,12 +566,12 @@
               <span class="material-symbols-outlined text-[18px]">construction</span>
               <span>Dashboard Barang Operasional</span>
             </button>
-            <div class="inline-flex p-1 rounded-2xl bg-surface-container-high/80 text-[13px] font-bold shadow-inner" id="act-subtabs">
-              <button id="tab-btn-activity" onclick="switchActivityTab('activity')" class="px-4 py-2 rounded-xl bg-white text-primary shadow-sm flex items-center gap-2 transition-all font-bold">
+            <div class="hidden inline-flex p-1 rounded-2xl bg-surface-container-high/80 text-[13px] font-bold shadow-inner" id="act-subtabs">
+              <button id="tab-btn-activity" onclick="switchActivityTab('activity')" class="px-4 py-2 rounded-xl text-outline hover:text-on-surface flex items-center gap-2 transition-all font-semibold">
                 <span class="material-symbols-outlined text-[19px]">engineering</span>
                 <span>Aktivitas Teknisi</span>
               </button>
-              <button id="tab-btn-wo" onclick="switchActivityTab('wo')" class="px-4 py-2 rounded-xl text-outline hover:text-on-surface flex items-center gap-2 transition-all">
+              <button id="tab-btn-wo" onclick="switchActivityTab('wo')" class="px-4 py-2 rounded-xl bg-white text-primary shadow-sm flex items-center gap-2 transition-all font-bold">
                 <span class="material-symbols-outlined text-[19px]">task_alt</span>
                 <span>Laporan Work Order</span>
                 <span id="wo-subtab-badge" class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-bold">0</span>
@@ -642,7 +642,7 @@
         </div>
 
         <!-- ================= SUB-TAB 1: AKTIVITAS TEKNISI ================= -->
-        <div id="subtab-activity-content" class="flex flex-col gap-6">
+        <div id="subtab-activity-content" class="hidden flex flex-col gap-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white shadow-sm border border-surface-container text-[13px] font-semibold text-on-surface">
               <span class="material-symbols-outlined text-[18px] text-secondary">date_range</span>
@@ -807,7 +807,7 @@
         </div>
 
         <!-- ================= SUB-TAB 2: LAPORAN WORK ORDER ================= -->
-        <div id="subtab-wo-content" class="hidden flex flex-col gap-6">
+        <div id="subtab-wo-content" class="flex flex-col gap-6">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 class="text-[17px] font-bold text-primary flex items-center gap-2">
@@ -999,7 +999,7 @@
             <p class="text-[13px] text-outline mt-0.5">Rekap otomatis sparepart, material, dan barang yang paling sering dipakai dalam pekerjaan operasional harian & Work Order.</p>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <button onclick="navigateTo('activity-report'); switchActivityTab('activity');" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-surface-container hover:bg-surface-container-low text-on-surface text-[13px] font-semibold shadow-sm transition-all">
+            <button onclick="navigateTo('activity-report'); switchActivityTab('wo');" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-surface-container hover:bg-surface-container-low text-on-surface text-[13px] font-semibold shadow-sm transition-all">
               <span class="material-symbols-outlined text-[18px] text-primary">arrow_back</span>
               <span>Activity & Work Order</span>
             </button>
@@ -2112,7 +2112,14 @@
           </div>
           <div>
             <label class="block text-outline font-semibold mb-1">PIC / Teknisi</label>
-            <input id="form-wo-pic" type="text" placeholder="Nama Teknisi" value="Wayan G." class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+            <select id="form-wo-pic" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
+              <option value="Belum Ditugaskan">Belum Ditugaskan</option>
+              <option value="Wayan G.">Wayan G.</option>
+              <option value="Made S.">Made S.</option>
+              <option value="Ketut A.">Ketut A.</option>
+              <option value="Komang D.">Komang D.</option>
+              <option value="Nyoman Sudiarta">Nyoman Sudiarta</option>
+            </select>
           </div>
           <div>
             <label class="block text-outline font-semibold mb-1">Status Awal</label>
@@ -3307,8 +3314,9 @@
         }
 
         if (action === 'workorder.create') {
-          const nextId = 'WO-202605-' + String(mockStore.workOrders.length + 1).padStart(3, '0');
-          const newWo = Object.assign({ wo_id: nextId, status: payload.status || 'Open' }, payload);
+          const p = (payload.reporting_period || getCurrentPeriodISO()).replace('-', '');
+          const nextId = `WO-${p}-` + String(mockStore.workOrders.length + 1).padStart(3, '0');
+          const newWo = normalizeWorkOrder(Object.assign({ wo_id: nextId, status: payload.status || 'Open' }, payload));
           mockStore.workOrders.unshift(newWo);
           return { success: true, message: `Work Order ${nextId} berhasil dibuat!`, data: newWo };
         }
@@ -3600,35 +3608,23 @@
       }
     };
 
-    // Subtab switcher inside Activity Report
+    // Subtab switcher inside Activity Report (Work Order only mode)
     window.switchActivityTab = function(tab) {
-      state.activitySubTab = tab;
+      state.activitySubTab = 'wo';
       const actSec = document.getElementById('subtab-activity-content');
       const woSec = document.getElementById('subtab-wo-content');
       const btnAct = document.getElementById('tab-btn-activity');
       const btnWo = document.getElementById('tab-btn-wo');
 
-      if (tab === 'wo') {
-        if (actSec) actSec.classList.add('hidden');
-        if (woSec) woSec.classList.remove('hidden');
-        if (btnAct) {
-          btnAct.className = 'px-4 py-2 rounded-xl text-outline hover:text-on-surface flex items-center gap-2 transition-all font-semibold';
-        }
-        if (btnWo) {
-          btnWo.className = 'px-4 py-2 rounded-xl bg-white text-primary shadow-sm flex items-center gap-2 transition-all font-bold';
-        }
-        renderWorkOrders();
-      } else {
-        if (actSec) actSec.classList.remove('hidden');
-        if (woSec) woSec.classList.add('hidden');
-        if (btnAct) {
-          btnAct.className = 'px-4 py-2 rounded-xl bg-white text-primary shadow-sm flex items-center gap-2 transition-all font-bold';
-        }
-        if (btnWo) {
-          btnWo.className = 'px-4 py-2 rounded-xl text-outline hover:text-on-surface flex items-center gap-2 transition-all font-semibold';
-        }
-        renderActivityPage();
+      if (actSec) actSec.classList.add('hidden');
+      if (woSec) woSec.classList.remove('hidden');
+      if (btnAct) {
+        btnAct.className = 'px-4 py-2 rounded-xl text-outline hover:text-on-surface flex items-center gap-2 transition-all font-semibold';
       }
+      if (btnWo) {
+        btnWo.className = 'px-4 py-2 rounded-xl bg-white text-primary shadow-sm flex items-center gap-2 transition-all font-bold';
+      }
+      renderWorkOrders();
     };
 
     // Subtab switcher inside OPEX (Daily Opex vs Monthly Purchase)
@@ -3790,6 +3786,21 @@
           checkContainer.appendChild(label);
         });
       }
+
+      const woPicSelect = document.getElementById('form-wo-pic');
+      if (woPicSelect) {
+        const curVal = woPicSelect.value;
+        woPicSelect.innerHTML = '<option value="Belum Ditugaskan">Belum Ditugaskan</option>';
+        employees.forEach(emp => {
+          const name = emp.employee_name || emp.employee_id;
+          if (!name) return;
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.innerText = name;
+          woPicSelect.appendChild(opt);
+        });
+        woPicSelect.value = curVal || 'Belum Ditugaskan';
+      }
     }
 
     // Main Data Loader (High-Speed Batch Sync with Cache Fallback)
@@ -3854,8 +3865,9 @@
         filterEnergy();
       }
       if (woRes && woRes.success && woRes.data) {
-        state.workOrders = woRes.data;
-        state.filteredWorkOrders = [...woRes.data];
+        const normalizedWos = woRes.data.map(normalizeWorkOrder);
+        state.workOrders = normalizedWos;
+        state.filteredWorkOrders = [...normalizedWos];
         filterWorkOrders();
         updateWorkOrderKPIs(woRes.kpis);
       }
@@ -3915,8 +3927,9 @@
         filterEnergy();
       }
       if (bundle.workOrders && bundle.workOrders.data) {
-        state.workOrders = bundle.workOrders.data;
-        state.filteredWorkOrders = [...bundle.workOrders.data];
+        const normalizedWos = bundle.workOrders.data.map(normalizeWorkOrder);
+        state.workOrders = normalizedWos;
+        state.filteredWorkOrders = [...normalizedWos];
         filterWorkOrders();
         updateWorkOrderKPIs(bundle.workOrders.kpis);
       }
@@ -4699,6 +4712,25 @@
       } catch (e) {}
     }
 
+    function normalizeWorkOrder(w) {
+      if (!w) return w;
+      return {
+        ...w,
+        order_date: w.order_date || w.wo_date || '',
+        wo_date: w.wo_date || w.order_date || '',
+        title: w.title || w.job_title || 'Work Order',
+        job_title: w.job_title || w.title || 'Work Order',
+        location_id: w.location_id || w.location || '-',
+        location: w.location || w.location_id || '-',
+        pic_technician: w.pic_technician || w.assigned_to || 'Belum Ditugaskan',
+        assigned_to: w.assigned_to || w.pic_technician || 'Belum Ditugaskan',
+        status: w.status || 'Open',
+        department: w.department || '-',
+        job_category: w.job_category || 'General',
+        priority: w.priority || 'Normal'
+      };
+    }
+
     window.filterWorkOrders = function() {
       const qInput = document.getElementById('wo-search');
       const q = (qInput ? qInput.value : '').toLowerCase();
@@ -4832,26 +4864,43 @@
         notes = (notes ? notes + ' ' : '') + `[Barang: ${materials}]`;
       }
 
+      const orderDate = document.getElementById('form-wo-date').value;
+      const locationVal = document.getElementById('form-wo-location').value;
+      const titleVal = document.getElementById('form-wo-title').value;
+      const picVal = document.getElementById('form-wo-pic').value;
+
       const res = await ApiClient.call('workorder.create', {
-        order_date: document.getElementById('form-wo-date').value,
+        order_date: orderDate,
+        wo_date: orderDate,
+        reporting_period: (orderDate ? orderDate.substring(0, 7) : state.currentPeriod),
         department: document.getElementById('form-wo-dept').value,
-        location_id: document.getElementById('form-wo-location').value,
+        location_id: locationVal,
+        location: locationVal,
         job_category: document.getElementById('form-wo-category').value,
-        title: document.getElementById('form-wo-title').value,
+        title: titleVal,
+        job_title: titleVal,
         description: document.getElementById('form-wo-desc').value,
         priority: document.getElementById('form-wo-priority').value,
-        pic_technician: document.getElementById('form-wo-pic').value,
+        pic_technician: picVal,
+        assigned_to: picVal,
         status: document.getElementById('form-wo-status').value,
         materials_used: materials,
         notes: notes
       });
 
       if (res && res.success) {
+        if (res.data) {
+          const created = normalizeWorkOrder(res.data);
+          if (!state.workOrders.some(w => w.wo_id === created.wo_id)) {
+            state.workOrders.unshift(created);
+          }
+          filterWorkOrders();
+        }
         closeModal('modal-work-order');
         e.target.reset();
         document.getElementById('form-wo-date').value = getTodayISO();
         showToast(res.message);
-        loadAllData();
+        await loadAllData();
         switchActivityTab('wo');
       }
     };
