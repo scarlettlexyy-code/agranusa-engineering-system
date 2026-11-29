@@ -94,7 +94,7 @@
           <span class="material-symbols-outlined text-[20px]">grid_view</span>
           <span>Dashboard</span>
         </button>
-        <button onclick="navigateTo('activity-report'); switchActivityTab('wo');" data-path="activity-report" class="nav-item text-on-primary/85 hover:bg-primary/80 hover:text-white flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-left w-full">
+        <button onclick="navigateTo('activity-report'); switchActivityTab('activity');" data-path="activity-report" class="nav-item text-on-primary/85 hover:bg-primary/80 hover:text-white flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-left w-full">
           <span class="material-symbols-outlined text-[20px]">assignment</span>
           <span>Activity & Work Order</span>
         </button>
@@ -566,12 +566,12 @@
               <span class="material-symbols-outlined text-[18px]">construction</span>
               <span>Dashboard Barang Operasional</span>
             </button>
-            <div class="hidden inline-flex p-1 rounded-2xl bg-surface-container-high/80 text-[13px] font-bold shadow-inner" id="act-subtabs">
-              <button id="tab-btn-activity" onclick="switchActivityTab('activity')" class="px-4 py-2 rounded-xl text-outline hover:text-on-surface flex items-center gap-2 transition-all font-semibold">
+            <div class="inline-flex p-1 rounded-2xl bg-surface-container-high/80 text-[13px] font-bold shadow-inner" id="act-subtabs">
+              <button id="tab-btn-activity" onclick="switchActivityTab('activity')" class="px-4 py-2 rounded-xl bg-white text-primary shadow-sm flex items-center gap-2 transition-all font-bold">
                 <span class="material-symbols-outlined text-[19px]">engineering</span>
                 <span>Aktivitas Teknisi</span>
               </button>
-              <button id="tab-btn-wo" onclick="switchActivityTab('wo')" class="px-4 py-2 rounded-xl bg-white text-primary shadow-sm flex items-center gap-2 transition-all font-bold">
+              <button id="tab-btn-wo" onclick="switchActivityTab('wo')" class="px-4 py-2 rounded-xl text-outline hover:text-on-surface flex items-center gap-2 transition-all">
                 <span class="material-symbols-outlined text-[19px]">task_alt</span>
                 <span>Laporan Work Order</span>
                 <span id="wo-subtab-badge" class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-bold">0</span>
@@ -642,7 +642,7 @@
         </div>
 
         <!-- ================= SUB-TAB 1: AKTIVITAS TEKNISI ================= -->
-        <div id="subtab-activity-content" class="hidden flex flex-col gap-6">
+        <div id="subtab-activity-content" class="flex flex-col gap-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white shadow-sm border border-surface-container text-[13px] font-semibold text-on-surface">
               <span class="material-symbols-outlined text-[18px] text-secondary">date_range</span>
@@ -807,7 +807,7 @@
         </div>
 
         <!-- ================= SUB-TAB 2: LAPORAN WORK ORDER ================= -->
-        <div id="subtab-wo-content" class="flex flex-col gap-6">
+        <div id="subtab-wo-content" class="hidden flex flex-col gap-6">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 class="text-[17px] font-bold text-primary flex items-center gap-2">
@@ -999,7 +999,7 @@
             <p class="text-[13px] text-outline mt-0.5">Rekap otomatis sparepart, material, dan barang yang paling sering dipakai dalam pekerjaan operasional harian & Work Order.</p>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <button onclick="navigateTo('activity-report'); switchActivityTab('wo');" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-surface-container hover:bg-surface-container-low text-on-surface text-[13px] font-semibold shadow-sm transition-all">
+            <button onclick="navigateTo('activity-report'); switchActivityTab('activity');" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-surface-container hover:bg-surface-container-low text-on-surface text-[13px] font-semibold shadow-sm transition-all">
               <span class="material-symbols-outlined text-[18px] text-primary">arrow_back</span>
               <span>Activity & Work Order</span>
             </button>
@@ -3608,23 +3608,35 @@
       }
     };
 
-    // Subtab switcher inside Activity Report (Work Order only mode)
+    // Subtab switcher inside Activity Report
     window.switchActivityTab = function(tab) {
-      state.activitySubTab = 'wo';
+      state.activitySubTab = tab;
       const actSec = document.getElementById('subtab-activity-content');
       const woSec = document.getElementById('subtab-wo-content');
       const btnAct = document.getElementById('tab-btn-activity');
       const btnWo = document.getElementById('tab-btn-wo');
 
-      if (actSec) actSec.classList.add('hidden');
-      if (woSec) woSec.classList.remove('hidden');
-      if (btnAct) {
-        btnAct.className = 'px-4 py-2 rounded-xl text-outline hover:text-on-surface flex items-center gap-2 transition-all font-semibold';
+      if (tab === 'wo') {
+        if (actSec) actSec.classList.add('hidden');
+        if (woSec) woSec.classList.remove('hidden');
+        if (btnAct) {
+          btnAct.className = 'px-4 py-2 rounded-xl text-outline hover:text-on-surface flex items-center gap-2 transition-all font-semibold';
+        }
+        if (btnWo) {
+          btnWo.className = 'px-4 py-2 rounded-xl bg-white text-primary shadow-sm flex items-center gap-2 transition-all font-bold';
+        }
+        renderWorkOrders();
+      } else {
+        if (actSec) actSec.classList.remove('hidden');
+        if (woSec) woSec.classList.add('hidden');
+        if (btnAct) {
+          btnAct.className = 'px-4 py-2 rounded-xl bg-white text-primary shadow-sm flex items-center gap-2 transition-all font-bold';
+        }
+        if (btnWo) {
+          btnWo.className = 'px-4 py-2 rounded-xl text-outline hover:text-on-surface flex items-center gap-2 transition-all font-semibold';
+        }
+        renderActivityPage();
       }
-      if (btnWo) {
-        btnWo.className = 'px-4 py-2 rounded-xl bg-white text-primary shadow-sm flex items-center gap-2 transition-all font-bold';
-      }
-      renderWorkOrders();
     };
 
     // Subtab switcher inside OPEX (Daily Opex vs Monthly Purchase)

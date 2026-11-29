@@ -67,10 +67,14 @@
   <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 flex flex-col gap-5">
 
     <!-- Form Tab Switcher -->
-    <div class="grid grid-cols-3 gap-2 bg-white p-2 rounded-2xl border border-surface-container shadow-sm">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white p-2 rounded-2xl border border-surface-container shadow-sm">
       <button id="btn-tab-wo" onclick="switchFormTab('wo')" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-[12.5px] font-bold transition-all bg-primary text-white shadow-sm">
         <span class="material-symbols-outlined text-[18px]">assignment_add</span>
         <span>Work Order</span>
+      </button>
+      <button id="btn-tab-activity" onclick="switchFormTab('activity')" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-[12.5px] font-bold transition-all text-outline hover:bg-surface-container-low">
+        <span class="material-symbols-outlined text-[18px]">engineering</span>
+        <span>Aktivitas</span>
       </button>
       <button id="btn-tab-energy" onclick="switchFormTab('energy')" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-[12.5px] font-bold transition-all text-outline hover:bg-surface-container-low">
         <span class="material-symbols-outlined text-[18px]">bolt</span>
@@ -176,7 +180,74 @@
       </form>
     </section>
 
-    <!-- PANEL 2: ENERGI HARIAN -->
+    <!-- PANEL 2: AKTIVITAS TEKNISI -->
+    <section id="panel-activity" class="form-panel hidden bg-white rounded-2xl p-5 sm:p-6 border border-surface-container shadow-sm">
+      <div class="mb-4 pb-3 border-b border-surface-container">
+        <h2 class="text-[17px] font-bold text-primary">Input Aktivitas Harian Teknisi</h2>
+        <p class="text-[12px] text-outline mt-0.5">Catat pekerjaan harian/maintenance yang dikerjakan oleh tim Engineering.</p>
+      </div>
+      <form onsubmit="submitTeamActivity(event)" class="flex flex-col gap-4 text-[13px]">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Tanggal Pekerjaan *</label>
+            <input id="act-date" type="date" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Kategori Pekerjaan *</label>
+            <select id="act-cat" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
+              <option value="Mechanical">Mechanical</option>
+              <option value="Electrical">Electrical</option>
+              <option value="Plumbing">Plumbing</option>
+              <option value="Civil">Civil</option>
+              <option value="IT">IT</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Nama Pekerjaan *</label>
+            <input id="act-name" type="text" required placeholder="Contoh: Service rutin AC & cuci filter" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Lokasi / Villa *</label>
+            <input id="act-loc" type="text" required placeholder="Contoh: Villa 08 / Central Plant" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Nama Teknisi yang Mengerjakan *</label>
+          <input id="act-workers" type="text" required placeholder="Contoh: Wayan G., Made S. (pisahkan dengan koma)" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Status *</label>
+            <select id="act-status" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
+              <option value="Done">Done (Selesai)</option>
+              <option value="In Progress">In Progress (Berjalan)</option>
+              <option value="Pending">Pending (Tertunda)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Barang / Material Terpakai</label>
+            <input id="act-mat" type="text" placeholder="Contoh: Freon R32, Seal Tape" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11.5px] font-bold text-outline uppercase mb-1">Catatan / Keterangan</label>
+          <textarea id="act-notes" rows="2" placeholder="Hasil pengecekan atau kendala..." class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-primary hover:bg-primary-container text-white font-bold text-[14px] shadow-sm transition-all flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[20px]">send</span>
+          <span>Simpan Aktivitas ke Google Sheet</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- PANEL 3: ENERGI HARIAN -->
     <section id="panel-energy" class="form-panel hidden bg-white rounded-2xl p-5 sm:p-6 border border-surface-container shadow-sm">
       <div class="mb-4 pb-3 border-b border-surface-container">
         <h2 class="text-[17px] font-bold text-primary">Input Pemakaian Energi Harian</h2>
@@ -399,6 +470,35 @@
       }
     };
 
+    window.submitTeamActivity = async function(e) {
+      e.preventDefault();
+      const date = document.getElementById('act-date').value;
+      const workersRaw = document.getElementById('act-workers').value;
+      const workers = workersRaw.split(',').map(w => w.trim()).filter(Boolean);
+      const payload = {
+        activity_date: date,
+        reporting_period: date.substring(0, 7),
+        input_mode: 'Daily',
+        job_category: document.getElementById('act-cat').value,
+        job_name: document.getElementById('act-name').value.trim(),
+        location_id: document.getElementById('act-loc').value.trim(),
+        workers,
+        status: document.getElementById('act-status').value,
+        materials_used: document.getElementById('act-mat').value.trim(),
+        notes: document.getElementById('act-notes').value.trim()
+      };
+      try {
+        showToast('Menyimpan aktivitas ke Google Sheet...');
+        await callApi('activity.create', payload);
+        showToast('Aktivitas berhasil disimpan ke Google Sheet!');
+        logSubmission('Aktivitas', `${payload.job_name} (${payload.location_id})`);
+        e.target.reset();
+        document.getElementById('act-date').value = getTodayISO();
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, true);
+      }
+    };
+
     window.submitTeamEnergy = async function(e) {
       e.preventDefault();
       const date = document.getElementById('eng-date').value;
@@ -471,14 +571,14 @@
     document.addEventListener('DOMContentLoaded', async () => {
       const today = getTodayISO();
       document.getElementById('form-date-text').innerText = formatDateID(today);
-      ['wo-date', 'eng-date', 'rep-reported-date'].forEach(id => {
+      ['wo-date', 'act-date', 'eng-date', 'rep-reported-date'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = today;
       });
 
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get('tab');
-      if (['wo', 'energy', 'repair'].includes(tabParam)) {
+      if (['wo', 'activity', 'energy', 'repair'].includes(tabParam)) {
         switchFormTab(tabParam);
       }
 
