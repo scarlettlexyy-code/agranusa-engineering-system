@@ -2146,75 +2146,91 @@
     </div>
   </div>
 
-  <!-- Modal: Input Aktivitas Harian -->
-  <div id="modal-daily" class="modal-backdrop fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-surface-container overflow-hidden">
-      <div class="p-5 border-b border-surface-container flex items-center justify-between bg-surface-container-low/50">
-        <h3 class="text-[16px] font-bold text-primary flex items-center gap-2">
-          <span class="material-symbols-outlined text-secondary">add_circle</span> + Input Aktivitas Harian
-        </h3>
-        <button onclick="closeModal('modal-daily')" class="text-outline hover:text-on-surface">
+  <!-- Modal: Input Aktivitas Harian (Multi-Baris per Shift) -->
+  <div id="modal-daily" class="modal-backdrop fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl w-full max-w-6xl shadow-2xl border border-surface-container overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="p-4 sm:p-5 border-b border-surface-container flex items-center justify-between bg-surface-container-low/50 shrink-0">
+        <div>
+          <h3 class="text-[16px] font-bold text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined text-secondary">add_circle</span> + Input Aktivitas Harian (Batch per Shift)
+          </h3>
+          <p class="text-[11.5px] text-outline mt-0.5">Isi banyak pekerjaan sekaligus dalam satu kali kirim. Baris yang kosong akan otomatis dilewati.</p>
+        </div>
+        <button onclick="closeModal('modal-daily')" class="text-outline hover:text-on-surface p-1 rounded-lg">
           <span class="material-symbols-outlined text-[20px]">close</span>
         </button>
       </div>
-      <form onsubmit="submitDailyActivity(event)" class="p-5 flex flex-col gap-3.5 text-[13px] max-h-[82vh] overflow-y-auto">
-        <div>
-          <label class="block text-outline font-semibold mb-1">Tanggal Aktivitas *</label>
-          <input id="form-act-date" type="date" required value="2026-05-19" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
-        </div>
-        <div>
-          <label class="block text-outline font-semibold mb-1">Nama Pekerjaan *</label>
-          <input id="form-act-name" type="text" required placeholder="Contoh: Penggantian Seal Mechanical Pompa Kolam" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-outline font-semibold mb-1">Lokasi (Input Manual) *</label>
-            <input id="form-act-location" type="text" required placeholder="Contoh: Villa 12, Main Pool, Genset..." class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+      <form onsubmit="submitDailyActivity(event)" class="p-4 sm:p-5 flex flex-col gap-4 text-[13px] overflow-y-auto flex-1">
+        <!-- Baris Atas: Tanggal & Shift -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-surface-container-low/40 p-3.5 rounded-2xl border border-surface-container">
+          <div class="md:col-span-3">
+            <label class="block text-[11.5px] text-outline font-bold uppercase mb-1">Tanggal Aktivitas *</label>
+            <input id="form-act-date" type="date" required class="w-full p-2.5 rounded-xl bg-white border border-surface-container focus:border-secondary focus:outline-none font-medium"/>
           </div>
-          <div>
-            <label class="block text-outline font-semibold mb-1">Tipikal Pekerjaan *</label>
-            <select id="form-act-category" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
-              <option value="Electrical">Electrical</option>
-              <option value="Plumbing">Plumbing</option>
-              <option value="Mechanical">Mechanical</option>
-              <option value="Civil">Civil</option>
-              <option value="IT">IT</option>
-            </select>
+          <div class="md:col-span-6">
+            <label class="block text-[11.5px] text-outline font-bold uppercase mb-1">Shift Waktu *</label>
+            <input type="hidden" id="form-act-shift" value="Pagi"/>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="selectDailyShift('Pagi')" id="btn-shift-Pagi" class="daily-shift-btn py-2 px-3 rounded-xl border border-primary bg-primary text-white font-bold text-[12.5px] flex items-center justify-center gap-1.5 transition-all shadow-sm">
+                <span class="material-symbols-outlined text-[17px]">wb_sunny</span>
+                <span>Pagi</span>
+              </button>
+              <button type="button" onclick="selectDailyShift('Sore')" id="btn-shift-Sore" class="daily-shift-btn py-2 px-3 rounded-xl border border-surface-container bg-white text-outline hover:text-on-surface font-semibold text-[12.5px] flex items-center justify-center gap-1.5 transition-all">
+                <span class="material-symbols-outlined text-[17px]">wb_twilight</span>
+                <span>Sore</span>
+              </button>
+              <button type="button" onclick="selectDailyShift('Malam')" id="btn-shift-Malam" class="daily-shift-btn py-2 px-3 rounded-xl border border-surface-container bg-white text-outline hover:text-on-surface font-semibold text-[12.5px] flex items-center justify-center gap-1.5 transition-all">
+                <span class="material-symbols-outlined text-[17px]">dark_mode</span>
+                <span>Malam</span>
+              </button>
+            </div>
           </div>
-        </div>
-        <div>
-          <label class="block text-outline font-semibold mb-1">Status Pekerjaan *</label>
-          <select id="form-act-status" onchange="handleStatusChange(this.value)" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
-            <option value="Done">Done (Selesai)</option>
-            <option value="In Progress">In Progress (Sedang Berjalan)</option>
-            <option value="Pending">Pending (Tertunda)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-outline font-semibold mb-1">Teknisi / Tim Pelaksana * (Pilih minimal 1)</label>
-          <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-surface-container-low" id="form-act-workers-checkboxes">
-            <label class="flex items-center gap-2"><input type="checkbox" value="Wayan G." checked class="rounded text-primary"/> Wayan G.</label>
-            <label class="flex items-center gap-2"><input type="checkbox" value="Made S." checked class="rounded text-primary"/> Made S.</label>
-            <label class="flex items-center gap-2"><input type="checkbox" value="Ketut A." class="rounded text-primary"/> Ketut A.</label>
-            <label class="flex items-center gap-2"><input type="checkbox" value="Komang D." class="rounded text-primary"/> Komang D.</label>
-            <label class="flex items-center gap-2"><input type="checkbox" value="Nyoman Sudiarta" class="rounded text-primary"/> Nyoman Sudiarta</label>
+          <div class="md:col-span-3 flex items-center md:justify-end">
+            <span id="daily-filled-badge" class="px-3 py-2 rounded-xl bg-secondary-container/60 text-on-secondary-container text-[12px] font-bold">
+              0 baris terisi
+            </span>
           </div>
         </div>
-        <div>
-          <label class="block text-outline font-semibold mb-1">Deskripsi Pekerjaan</label>
-          <textarea id="form-act-desc" rows="2" placeholder="Uraian teknis pekerjaan..." class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"></textarea>
+
+        <!-- Tabel Input 10 Baris (Horizontal Columns) -->
+        <div class="border border-surface-container rounded-2xl overflow-x-auto bg-white shadow-sm">
+          <table class="w-full text-left border-collapse min-w-[980px]">
+            <thead>
+              <tr class="bg-surface-container-low text-[11px] uppercase tracking-wider text-outline font-bold border-b border-surface-container">
+                <th class="py-2.5 px-2.5 text-center w-10">No</th>
+                <th class="py-2.5 px-2.5 min-w-[230px]">Nama Pekerjaan *</th>
+                <th class="py-2.5 px-2.5 w-36">Tipikal Pekerjaan</th>
+                <th class="py-2.5 px-2.5 w-44">Lokasi *</th>
+                <th class="py-2.5 px-2.5 w-36">Status Pekerjaan</th>
+                <th class="py-2.5 px-2.5 w-44">Yang Mengerjakan</th>
+                <th class="py-2.5 px-2.5 w-44">Barang / Catatan</th>
+                <th class="py-2.5 px-2 text-center w-10"></th>
+              </tr>
+            </thead>
+            <tbody id="daily-activity-rows" class="divide-y divide-surface-container-high text-[12.5px]">
+              <!-- Baris 1-10 dirender otomatis oleh JS -->
+            </tbody>
+          </table>
         </div>
-        <div>
-          <label class="block text-outline font-semibold mb-1">Barang / Sparepart yang Dipakai (Opsional)</label>
-          <input id="form-act-materials" type="text" placeholder="Pisahkan koma, contoh: Freon R32, Mechanical Seal 2 Inch" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
-        </div>
-        <div>
-          <label class="block text-outline font-semibold mb-1" id="label-act-notes">Catatan / Alasan (Wajib jika status Pending)</label>
-          <input id="form-act-notes" type="text" placeholder="Keterangan penundaan / sparepart..." class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
-        </div>
-        <div class="pt-3 border-t border-surface-container flex items-center justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-daily')" class="px-4 py-2 rounded-xl text-outline hover:bg-surface-container-low">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white hover:bg-primary-container font-semibold">Simpan ke Google Sheets</button>
+
+        <!-- Tombol Tambah Baris & Submit -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-surface-container shrink-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="addDailyActivityRow(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-primary font-bold text-[12.5px] border border-surface-container transition-all">
+              <span class="material-symbols-outlined text-[18px] text-secondary">add</span>
+              <span>+ Tambah Baris</span>
+            </button>
+            <button type="button" onclick="addMultipleDailyActivityRows(5)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-surface-container-low text-outline hover:text-primary font-semibold text-[12px] border border-surface-container transition-all">
+              <span>+5 Baris</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeModal('modal-daily')" class="px-4 py-2 rounded-xl text-outline hover:bg-surface-container-low font-semibold">Batal</button>
+            <button type="submit" id="btn-submit-daily-batch" class="px-5 py-2.5 rounded-xl bg-primary text-white hover:bg-primary-container font-bold shadow-sm flex items-center gap-2 transition-all">
+              <span class="material-symbols-outlined text-[18px] text-secondary-fixed">send</span>
+              <span>Simpan Semua Aktivitas ke Google Sheets</span>
+            </button>
+          </div>
         </div>
       </form>
     </div>
@@ -3549,6 +3565,7 @@
       assetRepairs: [],
       filteredAssetRepairs: [],
       assetSubTab: 'list',
+      employees: [],
       purchases: [],
       evaluations: []
     };
@@ -3673,6 +3690,15 @@
       const modal = document.getElementById(id);
       if (!modal) return;
       modal.classList.remove('hidden');
+      // Saat buka form daily activity → pastikan 10 baris siap diisi
+      if (id === 'modal-daily') {
+        const dEl = document.getElementById('form-act-date');
+        if (dEl && !dEl.value) dEl.value = getTodayISO();
+        const tbody = document.getElementById('daily-activity-rows');
+        if (tbody && tbody.children.length === 0) {
+          initDailyActivityRows(10);
+        }
+      }
       // Saat buka form daily usage → tampilkan otomatis data kemarin
       if (id === 'modal-daily-usage') {
         calcDailyUsageTotals();
@@ -3773,6 +3799,7 @@
     };
 
     function updateEmployeeList(employees) {
+      state.employees = Array.isArray(employees) ? employees : [];
       const filterSelect = document.getElementById('act-filter-worker');
       if (filterSelect) {
         const curVal = filterSelect.value;
@@ -3785,18 +3812,6 @@
           filterSelect.appendChild(opt);
         });
         filterSelect.value = curVal;
-      }
-
-      const checkContainer = document.getElementById('form-act-workers-checkboxes');
-      if (checkContainer) {
-        checkContainer.innerHTML = '';
-        employees.forEach((emp, i) => {
-          const name = emp.employee_id || emp.employee_name;
-          const label = document.createElement('label');
-          label.className = 'flex items-center gap-2';
-          label.innerHTML = `<input type="checkbox" value="${name}" ${i < 2 ? 'checked' : ''} class="rounded text-primary"/> ${name}`;
-          checkContainer.appendChild(label);
-        });
       }
 
       const woPicSelect = document.getElementById('form-wo-pic');
@@ -3813,6 +3828,13 @@
         });
         woPicSelect.value = curVal || 'Belum Ditugaskan';
       }
+
+      // Sinkronkan juga dropdown teknisi di tabel input aktivitas harian
+      document.querySelectorAll('.daily-row-worker').forEach(sel => {
+        const curVal = sel.value;
+        populateDailyWorkerSelect(sel);
+        if (curVal) sel.value = curVal;
+      });
     }
 
     // Main Data Loader (High-Speed Batch Sync with Cache Fallback)
@@ -4925,54 +4947,204 @@
       downloadCsv(csv, `Work_Orders_Agranusa_${state.currentPeriod}.csv`);
     };
 
+    function getDailyWorkerNames() {
+      if (state.employees && state.employees.length > 0) {
+        return state.employees
+          .map(e => e.employee_name || e.employee_id)
+          .filter(Boolean);
+      }
+      return ['Wayan G.', 'Made S.', 'Ketut A.', 'Komang D.', 'Nyoman Sudiarta'];
+    }
+
+    function populateDailyWorkerSelect(sel) {
+      if (!sel) return;
+      const names = getDailyWorkerNames();
+      sel.innerHTML = '';
+      names.forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.innerText = name;
+        sel.appendChild(opt);
+      });
+    }
+
+    window.selectDailyShift = function(shift) {
+      const inp = document.getElementById('form-act-shift');
+      if (inp) inp.value = shift;
+      ['Pagi', 'Sore', 'Malam'].forEach(s => {
+        const btn = document.getElementById('btn-shift-' + s);
+        if (!btn) return;
+        if (s === shift) {
+          btn.className = 'daily-shift-btn py-2 px-3 rounded-xl border border-primary bg-primary text-white font-bold text-[12.5px] flex items-center justify-center gap-1.5 transition-all shadow-sm';
+        } else {
+          btn.className = 'daily-shift-btn py-2 px-3 rounded-xl border border-surface-container bg-white text-outline hover:text-on-surface font-semibold text-[12.5px] flex items-center justify-center gap-1.5 transition-all';
+        }
+      });
+    };
+
+    window.updateDailyFilledCount = function() {
+      const rows = document.querySelectorAll('#daily-activity-rows tr');
+      let filled = 0;
+      rows.forEach(tr => {
+        const name = tr.querySelector('.daily-row-name')?.value.trim();
+        if (name) filled++;
+      });
+      const badge = document.getElementById('daily-filled-badge');
+      if (badge) badge.innerText = `${filled} baris terisi`;
+    };
+
+    function renumberDailyActivityRows() {
+      const rows = document.querySelectorAll('#daily-activity-rows tr');
+      rows.forEach((tr, idx) => {
+        const numCell = tr.querySelector('.daily-row-num');
+        if (numCell) numCell.innerText = idx + 1;
+      });
+    }
+
+    window.removeDailyActivityRow = function(btn) {
+      const tbody = document.getElementById('daily-activity-rows');
+      if (!tbody) return;
+      if (tbody.children.length <= 1) {
+        const tr = btn.closest('tr');
+        if (tr) {
+          tr.querySelectorAll('input').forEach(i => i.value = '');
+          updateDailyFilledCount();
+        }
+        return;
+      }
+      const tr = btn.closest('tr');
+      if (tr) tr.remove();
+      renumberDailyActivityRows();
+      updateDailyFilledCount();
+    };
+
+    window.addDailyActivityRow = function(focusNew = false) {
+      const tbody = document.getElementById('daily-activity-rows');
+      if (!tbody) return;
+      const idx = tbody.children.length + 1;
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-surface-container-low/40 transition-colors';
+      tr.innerHTML = `
+        <td class="py-2 px-2.5 text-center font-mono text-[11.5px] font-bold text-outline daily-row-num">${idx}</td>
+        <td class="py-1.5 px-2">
+          <input type="text" oninput="updateDailyFilledCount()" placeholder="Nama pekerjaan..." class="daily-row-name w-full px-2.5 py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none text-[12.5px]"/>
+        </td>
+        <td class="py-1.5 px-2">
+          <select class="daily-row-cat w-full px-2 py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none text-[12.5px]">
+            <option value="Electrical">Electrical</option>
+            <option value="Plumbing">Plumbing</option>
+            <option value="Mechanical">Mechanical</option>
+            <option value="Civil">Civil</option>
+            <option value="IT">IT</option>
+          </select>
+        </td>
+        <td class="py-1.5 px-2">
+          <input type="text" placeholder="Villa / Kamar / Area..." class="daily-row-loc w-full px-2.5 py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none text-[12.5px]"/>
+        </td>
+        <td class="py-1.5 px-2">
+          <select class="daily-row-status w-full px-2 py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none text-[12.5px]">
+            <option value="Done">Done</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Pending">Pending</option>
+          </select>
+        </td>
+        <td class="py-1.5 px-2">
+          <select class="daily-row-worker w-full px-2 py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none text-[12.5px]"></select>
+        </td>
+        <td class="py-1.5 px-2">
+          <input type="text" placeholder="Barang / catatan..." class="daily-row-notes w-full px-2.5 py-2 rounded-lg bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none text-[12.5px]"/>
+        </td>
+        <td class="py-1.5 px-2 text-center">
+          <button type="button" onclick="removeDailyActivityRow(this)" title="Hapus baris" class="p-1 rounded-lg text-outline hover:text-error hover:bg-error-container/40 transition-colors">
+            <span class="material-symbols-outlined text-[17px]">close</span>
+          </button>
+        </td>
+      `;
+      populateDailyWorkerSelect(tr.querySelector('.daily-row-worker'));
+      tbody.appendChild(tr);
+      if (focusNew) {
+        const inp = tr.querySelector('.daily-row-name');
+        if (inp) inp.focus();
+      }
+    };
+
+    window.addMultipleDailyActivityRows = function(count = 5) {
+      for (let i = 0; i < count; i++) addDailyActivityRow(i === 0);
+    };
+
+    function initDailyActivityRows(count = 10) {
+      const tbody = document.getElementById('daily-activity-rows');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      for (let i = 0; i < count; i++) addDailyActivityRow(false);
+      updateDailyFilledCount();
+    }
+
     window.submitDailyActivity = async function(e) {
       e.preventDefault();
-      const date = document.getElementById('form-act-date').value;
-      const name = document.getElementById('form-act-name').value;
-      const location = document.getElementById('form-act-location').value;
-      const category = document.getElementById('form-act-category') ? document.getElementById('form-act-category').value : 'Electrical';
-      const status = document.getElementById('form-act-status').value;
-      const desc = document.getElementById('form-act-desc').value;
-      const matEl = document.getElementById('form-act-materials');
-      const materials = matEl ? matEl.value.trim() : '';
-      let notes = document.getElementById('form-act-notes').value.trim();
+      const date = document.getElementById('form-act-date').value || getTodayISO();
+      const shift = document.getElementById('form-act-shift')?.value || 'Pagi';
+      const rows = document.querySelectorAll('#daily-activity-rows tr');
 
-      const checkedWorkers = [];
-      document.querySelectorAll('#form-act-workers-checkboxes input:checked').forEach(cb => checkedWorkers.push(cb.value));
+      const items = [];
+      let missingLocationRow = null;
+      rows.forEach((tr, idx) => {
+        const name = tr.querySelector('.daily-row-name')?.value.trim() || '';
+        if (!name) return;
+        const location = tr.querySelector('.daily-row-loc')?.value.trim() || '';
+        if (!location && !missingLocationRow) {
+          missingLocationRow = idx + 1;
+        }
+        const category = tr.querySelector('.daily-row-cat')?.value || 'Electrical';
+        const status = tr.querySelector('.daily-row-status')?.value || 'Done';
+        const worker = tr.querySelector('.daily-row-worker')?.value || 'Wayan G.';
+        const rawNote = tr.querySelector('.daily-row-notes')?.value.trim() || '';
+        const notes = `[Shift: ${shift}]` + (rawNote ? ` ${rawNote}` : '');
 
-      if (checkedWorkers.length === 0) {
-        alert('Wajib memilih minimal satu nama teknisi!');
-        return;
-      }
-      if (status === 'Pending' && !notes) {
-        alert('Wajib mengisi catatan/alasan untuk status Pending!');
-        return;
-      }
-
-      if (materials && !notes.includes('[Barang:')) {
-        notes = (notes ? notes + ' ' : '') + `[Barang: ${materials}]`;
-      }
-
-      showToast('Menyimpan aktivitas...');
-      const res = await ApiClient.call('activity.create', {
-        activity_date: date,
-        job_name: name,
-        location_id: location,
-        job_category: category,
-        status: status,
-        description: desc,
-        materials_used: materials,
-        notes: notes,
-        input_mode: 'Daily',
-        workers: checkedWorkers
+        items.push({
+          activity_date: date,
+          reporting_period: date.substring(0, 7),
+          job_name: name,
+          location_id: location || 'Public Area',
+          job_category: category,
+          status: status,
+          description: `Shift ${shift}`,
+          materials_used: rawNote,
+          notes: notes,
+          input_mode: 'Daily',
+          workers: [worker]
+        });
       });
 
-      if (res && res.success) {
-        closeModal('modal-daily');
-        e.target.reset();
-        document.getElementById('form-act-date').value = getTodayISO();
-        showToast(res.message);
-        loadAllData();
+      if (items.length === 0) {
+        alert('Isi minimal satu baris Nama Pekerjaan sebelum menyimpan!');
+        return;
+      }
+      if (missingLocationRow) {
+        alert(`Baris ke-${missingLocationRow}: Lokasi wajib diisi!`);
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-daily-batch');
+      if (btn) btn.disabled = true;
+      showToast(`Menyimpan ${items.length} aktivitas (Shift ${shift})...`);
+
+      try {
+        const results = await Promise.all(items.map(item => ApiClient.call('activity.create', item)));
+        const okCount = results.filter(r => r && r.success).length;
+        if (okCount > 0) {
+          closeModal('modal-daily');
+          initDailyActivityRows(10);
+          document.getElementById('form-act-date').value = getTodayISO();
+          showToast(`${okCount} aktivitas Shift ${shift} berhasil disimpan!`);
+          loadAllData();
+        } else {
+          showToast('Gagal menyimpan aktivitas. Silakan coba lagi.', true);
+        }
+      } catch (err) {
+        showToast('Terjadi kesalahan saat menyimpan aktivitas.', true);
+      } finally {
+        if (btn) btn.disabled = false;
       }
     };
 
@@ -6450,6 +6622,7 @@
       });
       initDynamicDates();
       initCustomDepartments();
+      initDailyActivityRows(10);
       loadAllData();
     });
   </script>
