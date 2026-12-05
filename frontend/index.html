@@ -3104,79 +3104,20 @@
     const API_ENDPOINT = '/api/gas';
 
     const mockStore = {
-      activities: [
-        { activity_id: 'ACT-202605-044', activity_date: '2026-05-19', input_mode: 'Daily', job_category: 'Mechanical', job_name: 'AC Leaking & Pembersihan Drainase', location_id: 'Kamar 303 (Kamar Atas)', workers: ['Wayan G.', 'Made S.'], status: 'Done', materials_used: 'Pipa Drainase AC, Isolasi Armaflex, Freon R32', notes: 'Flushing saluran pembuangan indoor unit' },
-        { activity_id: 'ACT-202605-043', activity_date: '2026-05-18', input_mode: 'Daily', job_category: 'Mechanical', job_name: 'Perbaikan AC Leaking', location_id: 'Kamar 303 (Kamar Atas)', workers: ['Wayan G.'], status: 'Done', materials_used: 'Isolasi Armaflex, Sealant Silikon', notes: 'Kondensasi berlebih pada talang AC atas' },
-        { activity_id: 'ACT-202605-042', activity_date: '2026-05-19', input_mode: 'Daily', job_category: 'Mechanical', job_name: 'Penggantian Seal Mechanical Pompa Kolam', location_id: 'Villa 12', workers: ['Wayan G.', 'Made S.'], status: 'Pending', materials_used: 'Mechanical Seal 2 Inch, Seal Tape', notes: 'Menunggu sparepart mechanical seal dari supplier Denpasar' },
-        { activity_id: 'ACT-202605-041', activity_date: '2026-05-19', input_mode: 'Weekly', job_category: 'Mechanical', job_name: 'Overhaul & Kalibrasi Valve Chiller Unit 1', location_id: 'Central Plant', workers: ['Made S.', 'Ketut A.'], status: 'In Progress', materials_used: 'Valve Gasket, Oli Kompresor', notes: 'Tahap pressure testing s.d. sore ini' },
-        { activity_id: 'ACT-202605-040', activity_date: '2026-05-18', input_mode: 'Daily', job_category: 'Plumbing', job_name: 'Flushing Water Heater Solar & Backup Tank', location_id: 'Villa 08', workers: ['Komang D.'], status: 'Done', materials_used: 'Seal Tape, Valve Kuningan 3/4', notes: 'Selesai 100%, temperatur air stabil 60°C' },
-        { activity_id: 'ACT-202605-039', activity_date: '2026-05-18', input_mode: 'Daily', job_category: 'Electrical', job_name: 'Uji Beban Rutin Genset Perkins 250 kVA & ATS Panel', location_id: 'Genset House', workers: ['Wayan G.', 'Komang D.'], status: 'Done', materials_used: 'Filter Solar, Oli Mesin 15W-40', notes: 'Level solar tangki harian 820 Liter, tegangan 385V stabil' },
-        { activity_id: 'ACT-202605-038', activity_date: '2026-05-17', input_mode: 'Daily', job_category: 'Civil', job_name: 'Penggantian Papan Deck Kayu Ulin Gazebo Pool', location_id: 'Public Area', workers: ['Ketut A.'], status: 'Pending', materials_used: 'Sekrup Stainless, Papan Kayu Ulin', notes: 'Area sedang dipakai wedding setup.' },
-        { activity_id: 'ACT-202605-037', activity_date: '2026-05-17', input_mode: 'Weekly', job_category: 'Plumbing', job_name: 'Deep Cleaning & Pemipaan Bio-Enzim Grease Trap', location_id: 'Kitchen', workers: ['Komang D.', 'Ketut A.'], status: 'In Progress', materials_used: 'Bio-Enzim Cair, Pipa PVC 2 Inch', notes: 'Dikerjakan shift malam pukul 23:00' },
-        { activity_id: 'ACT-202604-021', activity_date: '2026-04-26', input_mode: 'Daily', job_category: 'Electrical', job_name: 'Penggantian Lampu Taman & Timer Koridor', location_id: 'Public Area', workers: ['Nyoman Sudiarta', 'Ketut A.'], status: 'Done', materials_used: 'Bohlam LED 12W, Kabel NYM', notes: 'Selesai seluruh jalur barat' },
-        { activity_id: 'ACT-202604-020', activity_date: '2026-04-22', input_mode: 'Daily', job_category: 'Mechanical', job_name: 'Service Rutin AC & Isi Freon', location_id: 'Villa 05', workers: ['Made S.', 'Ketut A.'], status: 'Done', materials_used: 'Freon R32, Cairan Pembersih Coil', notes: 'Tekanan normal 140 PSI' },
-        { activity_id: 'ACT-202604-019', activity_date: '2026-04-18', input_mode: 'Daily', job_category: 'Plumbing', job_name: 'Penggantian Seal Mechanical Pompa Kolam', location_id: 'Villa 12', workers: ['Ketut A.', 'Komang D.'], status: 'Done', materials_used: 'Mechanical Seal 2 Inch', notes: 'Selesai tanpa kebocoran' },
-        { activity_id: 'ACT-202604-018', activity_date: '2026-04-12', input_mode: 'Daily', job_category: 'Electrical', job_name: 'Perbaikan Panel MCB & Socket Dapur', location_id: 'Kitchen', workers: ['Nyoman Sudiarta', 'Made S.'], status: 'Done', materials_used: 'MCB 16A Schneider, Kabel NYM', notes: 'Beban seimbang' },
-        { activity_id: 'ACT-202604-017', activity_date: '2026-04-09', input_mode: 'Daily', job_category: 'IT', job_name: 'Crimping Kabel LAN Access Point Lobby', location_id: 'Lobby Area', workers: ['Ketut A.', 'Nyoman Sudiarta'], status: 'Done', materials_used: 'Konektor RJ45, Kabel UTP Cat6', notes: 'Kecepatan WiFi normal' }
-      ],
-      projects: [
-        { project_id: 'PRJ-2026-004', project_name: 'Upgrade Chillers & HVAC Villa Suite 01-08', location_id: 'Villa Area Cluster Timur', start_date: '2026-05-02', target_end_date: '2026-05-28', owner: 'Made Kartayasa (HVAC Spec.)', budget: 45000000, project_cost: 38200000, progress: 75, status: 'In Progress', isOverBudget: false },
-        { project_id: 'PRJ-2026-002', project_name: 'Renovasi Pipa Sirkulasi Main Pool', location_id: 'Central Lagoon Area', start_date: '2026-04-25', target_end_date: '2026-05-22', owner: 'Gede Arimbawa (Plumbing)', budget: 20000000, project_cost: 22800000, progress: 90, status: 'In Progress', isOverBudget: true },
-        { project_id: 'PRJ-2026-001', project_name: 'Instalasi Smart Timer Penerangan Koridor', location_id: 'Public Walkway Perimeter', start_date: '2026-05-01', target_end_date: '2026-05-14', owner: 'Nyoman Sudiarta (Electrical)', budget: 12000000, project_cost: 11200000, progress: 100, status: 'Completed', isOverBudget: false },
-        { project_id: 'PRJ-2026-006', project_name: 'Waterproofing & Retiling Atap Restoran', location_id: 'Main Dining Pavilion', start_date: '2026-05-26', target_end_date: '2026-06-18', owner: 'Ketut Wijaya (Civil & Structure)', budget: 35000000, project_cost: 5250000, progress: 15, status: 'Planning', isOverBudget: false }
-      ],
-      energy: [
-        { energy_record_id: 'ENG-20260518-01', record_date: '2026-05-18', category: 'Listrik PLN', input_method: 'Meter Reading', meter_reading: '143770', usage_value: 920, unit: 'kWh', calculated_cost: 1334000, validation_status: 'Valid', notes: 'Normal, beban villa penuh' },
-        { energy_record_id: 'ENG-20260516-04', record_date: '2026-05-16', category: 'Air PDAM', input_method: 'Meter Reading', meter_reading: '18440', usage_value: 98, unit: 'm³', calculated_cost: 882000, validation_status: 'Anomali', notes: 'Spike +35 m³ vs rata-rata harian 61 m³' },
-        { energy_record_id: 'ENG-20260516-02', record_date: '2026-05-16', category: 'Gas LPG', input_method: 'Daily Usage', meter_reading: '', usage_value: 30, unit: 'kg', calculated_cost: 270000, validation_status: 'Valid', notes: 'Restoran & Bakery operasional normal' },
-        { energy_record_id: 'ENG-20260515-03', record_date: '2026-05-15', category: 'Fuel Genset', input_method: 'Daily Usage', meter_reading: '', usage_value: 35, unit: 'Liter', calculated_cost: 525000, validation_status: 'Valid', notes: 'Uji beban rutin 15 menit' },
-        { energy_record_id: 'ENG-20260515-01', record_date: '2026-05-15', category: 'Air PDAM', input_method: 'Meter Reading', meter_reading: '18342', usage_value: 58, unit: 'm³', calculated_cost: 522000, validation_status: 'Valid', notes: 'Pengisian tandon atas' }
-      ],
+      activities: [],
+      projects: [],
+      energy: [],
       purchase: {
-        period: '2026-05',
-        current: { total_amount: 35400000, description: 'Belanja suku cadang perbaikan kolam, mechanical seal pompa, pelumas genset, dan chemical pool Mei.' },
-        previous: { total_amount: 32500000, description: 'Realisasi belanja suku cadang AC dan operasional April.' },
-        comparison: { difference: 2900000, percentChange: 8.9, hasComparison: true }
+        period: getCurrentPeriodISO(),
+        current: { total_amount: 0, description: 'Belum ada data pembelian bulan ini.' },
+        previous: { total_amount: 0, description: 'Belum ada data pembelian bulan lalu.' },
+        comparison: { difference: 0, percentChange: 0, hasComparison: false }
       },
-      evaluations: [
-        { evaluation_id: 'EVL-1', evaluation_category: 'Energy', title: 'Anomali Air PDAM', finding: 'Lonjakan pemakaian di Villa Cluster B (+14.2% vs baseline).', actual_value: '98 m³ (16 Mei)', comparison_value: '61 m³ (Rata-rata)', severity: 'Perhatian', recommendation: 'Inspeksi grounding pipe sirkulasi dan solenoid valve tandon B.' },
-        { evaluation_id: 'EVL-2', evaluation_category: 'Project', title: 'Over Budget Pompa Sirkulasi (PRJ-2026-002)', finding: 'Biaya servis motor melampaui plafon awal (Total Rp 22.800.000 vs Rp 20.000.000).', actual_value: 'Rp 22.800.000', comparison_value: 'Rp 20.000.000', severity: 'Perhatian', recommendation: 'Ajukan memo justifikasi Capex penyesuaian biaya penggantian valve pressure high-grade.' },
-        { evaluation_id: 'EVL-3', evaluation_category: 'Activity', title: 'HVAC Filter Replacement Selesai Tepat Waktu', finding: 'Pembersihan & penggantian media filter AHU Unit 01-08 selesai tanpa kendala.', actual_value: '100% Selesai', comparison_value: 'Target 100%', severity: 'Informasi', recommendation: 'Pertahankan jadwal preventative maintenance 2 mingguan.' }
-      ],
-      workOrders: [
-        { wo_id: 'WO-202605-006', order_date: '2026-05-19', department: 'Housekeeping', location_id: 'Kamar 303 (Kamar Atas)', title: 'AC Leaking Netes di Atas Tempat Tidur', description: 'Tamu komplain AC kembali meneteskan air dari unit indoor.', job_category: 'Mechanical', priority: 'Urgent', pic_technician: 'Wayan G.', status: 'Open', materials_used: 'Pipa Drainase AC, Isolasi Armaflex', notes: 'Perlu cek kemiringan pipa drainase permanen' },
-        { wo_id: 'WO-202605-001', order_date: '2026-05-19', department: 'Housekeeping', location_id: 'Villa 05', title: 'AC Kamar Tidur Utama Bocor Air', description: 'Tetesan air dari indoor unit mengenai meja samping tempat tidur tamu.', job_category: 'Mechanical', priority: 'Urgent', pic_technician: 'Wayan G.', status: 'In Progress', materials_used: 'Pipa Drainase AC, Seal Tape', notes: 'Pembersihan pipa drainase sedang dikerjakan' },
-        { wo_id: 'WO-202605-002', order_date: '2026-05-18', department: 'Front Office', location_id: 'Lobby Area', title: 'Lampu Sorot Drop-off Padam', description: '2 spot downlight di area drop-off mobil kedip-kedip lalu mati.', job_category: 'Electrical', priority: 'High', pic_technician: 'Nyoman Sudiarta', status: 'Completed', materials_used: 'Driver LED 12W, Bohlam LED 12W', notes: 'Penggantian driver LED selesai' },
-        { wo_id: 'WO-202605-003', order_date: '2026-05-18', department: 'Villa Manager', location_id: 'Villa 12', title: 'Kran Sink Kitchenette Macet', description: 'Handle kran air panas tidak bisa diputar ke kanan.', job_category: 'Plumbing', priority: 'Normal', pic_technician: 'Made S.', status: 'Open', materials_used: 'Kran Sink Air Panas, Seal Tape', notes: 'Menunggu tamu checkout jam 12:00' },
-        { wo_id: 'WO-202605-004', order_date: '2026-05-17', department: 'Security', location_id: 'Pos Jaga Timur', title: 'CCTV Channel 4 Main Gate Offline', description: 'Tampilan kamera monitor blank hitam sejak hujan sore kemarin.', job_category: 'IT', priority: 'High', pic_technician: 'Ketut A.', status: 'Completed', materials_used: 'Konektor RJ45, Isolasi Listrik', notes: 'Konektor RJ45 diganti & switch direboot' },
-        { wo_id: 'WO-202605-005', order_date: '2026-05-17', department: 'F&B / Kitchen', location_id: 'Main Kitchen', title: 'Keramik Lantai Retak Dekat Dishwasher', description: 'Beberapa ubin terangkat dan berpotensi membahayakan staf.', job_category: 'Civil', priority: 'Normal', pic_technician: 'Komang D.', status: 'Open', materials_used: 'Semen Nat, Lem Keramik', notes: 'Dijadwalkan perbaikan saat break afternoon' },
-        { wo_id: 'WO-202604-011', order_date: '2026-04-24', department: 'Front Office', location_id: 'Lobby Area', title: 'Penggantian Driver LED Lampu Resepsionis', description: 'Lampu meja resepsionis redup.', job_category: 'Electrical', priority: 'Normal', pic_technician: 'Nyoman Sudiarta', status: 'Completed', materials_used: 'Driver LED 12W', notes: 'Selesai diganti' },
-        { wo_id: 'WO-202604-010', order_date: '2026-04-15', department: 'Housekeeping', location_id: 'Villa 05', title: 'AC Kamar Tidur Utama Bocor Air', description: 'Air kondensasi menetes di dekat tirai.', job_category: 'Mechanical', priority: 'High', pic_technician: 'Made S.', status: 'Completed', materials_used: 'Pipa Drainase AC', notes: 'Sudah disemprot tekanan tinggi' }
-      ],
-      opexDaily: [
-        { opex_id: 'OPX-202605-001', record_date: '2026-05-19', reporting_period: '2026-05', category: 'Material / Sparepart', item_name: 'Mechanical Seal Pompa Kolam 2 Inch', qty: 2, unit: 'Pcs', unit_price: 350000, total_amount: 700000, vendor: 'Mitra10 Bali', receipt_no: 'INV-88910', notes: 'Untuk maintenance pompa sirkulasi Villa 12' },
-        { opex_id: 'OPX-202605-002', record_date: '2026-05-18', reporting_period: '2026-05', category: 'Chemical & Pool', item_name: 'Kaporit Granular 70% & PAC Tawas', qty: 3, unit: 'Pail', unit_price: 450000, total_amount: 1350000, vendor: 'UD Tirta Abadi', receipt_no: 'TR-4421', notes: 'Treatment air kolam cluster B' },
-        { opex_id: 'OPX-202605-003', record_date: '2026-05-18', reporting_period: '2026-05', category: 'Perbaikan / Repair', item_name: 'Jasa Las & Fitting Pipa Stainless Chiller', qty: 1, unit: 'Set', unit_price: 850000, total_amount: 850000, vendor: 'Bengkel Teknik Presisi', receipt_no: 'KW-091', notes: 'Perbaikan darurat kebocoran bypass valve' },
-        { opex_id: 'OPX-202605-004', record_date: '2026-05-17', reporting_period: '2026-05', category: 'Perlengkapan / Tools', item_name: 'Bohlam LED Warm White 12W & Fitting E27', qty: 10, unit: 'Pcs', unit_price: 65000, total_amount: 650000, vendor: 'Toko Surya Elektrik', receipt_no: 'FKT-3129', notes: 'Penggantian lampu penerangan walkway' }
-      ],
-      assets: [
-        { asset_id: 'AST-AC-001', asset_name: 'AC Daikin Inverter Multi-S 2 PK', category: 'AC', model: 'Daikin FTKC50TVM4', serial_number: 'DKN-2023-9921A', location_id: 'Villa 01 - Master Bedroom', purchase_date: '2023-01-15', purchase_cost: 14500000, useful_life_years: 5, status: 'Baik / Normal', notes: '2 PK Inverter, 18.000 BTU, Daya 1.360W, Freon R32' },
-        { asset_id: 'AST-AC-002', asset_name: 'AC Panasonic Split 1.5 PK', category: 'AC', model: 'CS-PU12XKJ', serial_number: 'PNS-2022-4410B', location_id: 'Villa 05 - Living Room', purchase_date: '2022-06-10', purchase_cost: 8500000, useful_life_years: 5, status: 'Perlu Perbaikan', notes: '1.5 PK EcoTough, 12.000 BTU, Freon R32, perlu kalibrasi sensor' },
-        { asset_id: 'AST-MSN-001', asset_name: 'Pompa Kolam Hayward Super Pump 2 HP', category: 'Mesin', model: 'SP2615X20', serial_number: 'HYW-2022-8812', location_id: 'Main Pool Pump Room', purchase_date: '2022-03-20', purchase_cost: 18500000, useful_life_years: 6, status: 'Baik / Normal', notes: '2 HP, 220V Single Phase, Pipa 2 Inch' },
-        { asset_id: 'AST-MSN-002', asset_name: 'Genset Perkins Silent 250 kVA + ATS', category: 'Mesin', model: 'Perkins 1106A-70TAG4', serial_number: 'PRK-2021-250KVA', location_id: 'Central Powerhouse', purchase_date: '2021-08-05', purchase_cost: 285000000, useful_life_years: 10, status: 'Baik / Normal', notes: '250 kVA 3-Phase 380V, Tangki Solar 500L, Panel ATS DeepSea' },
-        { asset_id: 'AST-TV-001', asset_name: 'Samsung 65 Inch 4K Smart UHD TV', category: 'Televisi', model: 'UA65CU8000', serial_number: 'SMG-2023-6508C', location_id: 'Villa 08 - Living Pavilion', purchase_date: '2023-11-01', purchase_cost: 13200000, useful_life_years: 4, status: 'Baik / Normal', notes: '65 Inch Crystal UHD 4K, WiFi 5, 3x HDMI' },
-        { asset_id: 'AST-TV-002', asset_name: 'LG 55 Inch 4K UHD TV Villa Suite', category: 'Televisi', model: '55UQ7500PSF', serial_number: 'LG-2022-5503X', location_id: 'Villa 03 - Bedroom', purchase_date: '2022-09-12', purchase_cost: 9500000, useful_life_years: 4, status: 'Rusak', notes: '55 Inch 4K WebOS — Panel layar bergaris vertikal setelah petir' },
-        { asset_id: 'AST-AUD-001', asset_name: 'Bose FreeSpace Public Address Amp & Speakers', category: 'Audio', model: 'IZA 2120-LZ', serial_number: 'BSE-2023-120Z', location_id: 'Restaurant & Pool Deck', purchase_date: '2023-04-10', purchase_cost: 32000000, useful_life_years: 5, status: 'Baik / Normal', notes: '2x120W Integrated Zone Amplifier + 6 Ceiling/Outdoor Speakers' },
-        { asset_id: 'AST-AUD-002', asset_name: 'Sonos Move 2 Wireless Sound Bar', category: 'Audio', model: 'MOVE2-BLK', serial_number: 'SNS-2024-7742', location_id: 'Villa 12 - Gazebo Lounge', purchase_date: '2024-02-18', purchase_cost: 8900000, useful_life_years: 4, status: 'Baik / Normal', notes: 'WiFi + Bluetooth 5.0, IP56 Weatherproof, Baterai 24 Jam' },
-        { asset_id: 'AST-ELK-001', asset_name: 'Kulkas Showcase 2 Pintu Beverage Chiller', category: 'Elektronik', model: 'RSA Opal 2-Door', serial_number: 'RSA-2022-0219', location_id: 'Main Kitchen & Bar', purchase_date: '2022-12-05', purchase_cost: 16800000, useful_life_years: 6, status: 'Baik / Normal', notes: 'Kapasitas 800 Liter, Suhu 2-8°C, Daya 580W' },
-        { asset_id: 'AST-ELK-002', asset_name: 'Water Heater Heat Pump Stiebel Eltron 300L', category: 'Elektronik', model: 'WWK 302', serial_number: 'STB-2021-300L', location_id: 'Villa Cluster B Roof', purchase_date: '2021-05-20', purchase_cost: 27500000, useful_life_years: 7, status: 'Perlu Perbaikan', notes: 'Kapasitas 300L, COP 3.8, Heating element sekunder perlu flushing' }
-      ],
-      assetRepairs: [
-        { repair_id: 'RPR-202605-001', asset_id: 'AST-MSN-001', asset_name: 'Pompa Kolam Hayward Super Pump 2 HP', location_id: 'Main Pool Pump Room', damage_description: 'Bocor pada as pompa & suara bearing kasar saat beroperasi', reported_date: '2026-05-14', repaired_date: '2026-05-15', repaired_by_type: 'Tim Engineering', repaired_by_name: 'Wayan G. & Made S.', repair_cost: 750000, status: 'Selesai', notes: 'Ganti mechanical seal 2 inch & bearing SKF 6203' },
-        { repair_id: 'RPR-202605-002', asset_id: 'AST-AC-002', asset_name: 'AC Panasonic Split 1.5 PK', location_id: 'Villa 05 - Living Room', damage_description: 'AC kurang dingin, evaporator membeku & thermostat tidak membaca suhu akurat', reported_date: '2026-05-17', repaired_date: '2026-05-18', repaired_by_type: 'Vendor', repaired_by_name: 'CV Bali Sejuk Mandiri', repair_cost: 1250000, status: 'Sedang Dikerjakan', notes: 'Penggantian sensor thermistor & tambah freon R32' },
-        { repair_id: 'RPR-202605-003', asset_id: 'AST-TV-002', asset_name: 'LG 55 Inch 4K UHD TV Villa Suite', location_id: 'Villa 03 - Bedroom', damage_description: 'Layar bergaris vertikal & modul T-Con rusak akibat lonjakan listrik saat petir', reported_date: '2026-05-10', repaired_date: '2026-05-12', repaired_by_type: 'Vendor', repaired_by_name: 'LG Authorized Service Center Denpasar', repair_cost: 3400000, status: 'Menunggu Sparepart', notes: 'Inden panel LCD 55 inch 4K estimasi 7 hari kerja' },
-        { repair_id: 'RPR-202604-004', asset_id: 'AST-ELK-002', asset_name: 'Water Heater Heat Pump Stiebel Eltron 300L', location_id: 'Villa Cluster B Roof', damage_description: 'Pemanasan lambat karena kerak kapur menumpuk pada coil kondensor', reported_date: '2026-04-20', repaired_date: '2026-04-21', repaired_by_type: 'Tim Engineering', repaired_by_name: 'Komang D. & Ketut A.', repair_cost: 350000, status: 'Selesai', notes: 'Descaling coil & flushing tangki 300L' }
-      ]
+      evaluations: [],
+      workOrders: [],
+      opexDaily: [],
+      assets: [],
+      assetRepairs: []
     };
 
     window.ApiClient = {
@@ -3818,9 +3759,10 @@
       if (woPicSelect) {
         const curVal = woPicSelect.value;
         woPicSelect.innerHTML = '<option value="Belum Ditugaskan">Belum Ditugaskan</option>';
-        employees.forEach(emp => {
-          const name = emp.employee_name || emp.employee_id;
-          if (!name) return;
+        const list = (employees && employees.length > 0)
+          ? employees.map(e => e.employee_name || e.employee_id).filter(Boolean)
+          : getDailyWorkerNames();
+        list.forEach(name => {
           const opt = document.createElement('option');
           opt.value = name;
           opt.innerText = name;
@@ -3839,6 +3781,17 @@
 
     // Main Data Loader (High-Speed Batch Sync with Cache Fallback)
     async function loadAllData() {
+      // Bersihkan cache lama yang masih berisi data dummy (sekali jalan)
+      const DATA_VERSION = 'prod-clean-v1';
+      try {
+        if (localStorage.getItem('agranusa_data_version') !== DATA_VERSION) {
+          Object.keys(localStorage).forEach(k => {
+            if (k.startsWith('agranusa_bundle_')) localStorage.removeItem(k);
+          });
+          localStorage.setItem('agranusa_data_version', DATA_VERSION);
+        }
+      } catch (e) {}
+
       // 0. Instant Cache Restore for 0ms First Render
       try {
         const cached = localStorage.getItem('agranusa_bundle_' + state.currentPeriod);
@@ -3852,7 +3805,7 @@
 
       // 1. Try Consolidated High-Speed Batch Sync (1 single network roundtrip)
       const bundle = await ApiClient.call('sync.all', { period: state.currentPeriod });
-      if (bundle && bundle.success && bundle.user) {
+      if (bundle && bundle.success) {
         applySyncedBundle(bundle, true);
         return;
       }
@@ -4061,21 +4014,25 @@
       }
       if (evalList && res.topEvaluations) {
         evalList.innerHTML = '';
-        res.topEvaluations.slice(0, 3).forEach(ev => {
-          const div = document.createElement('div');
-          div.className = 'p-3 rounded-xl bg-tertiary-fixed/30 border border-tertiary-fixed flex items-start gap-3';
-          div.innerHTML = `
-            <span class="material-symbols-outlined text-[20px] text-on-tertiary-container shrink-0 mt-0.5">warning</span>
-            <div>
-              <div class="flex items-center justify-between">
-                <span class="text-[12.5px] font-bold text-on-surface">${ev.title}</span>
-                <span class="text-[11px] font-bold text-on-tertiary-container">${ev.severity}</span>
+        if (res.topEvaluations.length === 0) {
+          evalList.innerHTML = '<div class="p-4 rounded-xl bg-surface-container-low/60 text-center text-[12px] text-outline">Belum ada catatan evaluasi dari Google Sheet.</div>';
+        } else {
+          res.topEvaluations.slice(0, 3).forEach(ev => {
+            const div = document.createElement('div');
+            div.className = 'p-3 rounded-xl bg-tertiary-fixed/30 border border-tertiary-fixed flex items-start gap-3';
+            div.innerHTML = `
+              <span class="material-symbols-outlined text-[20px] text-on-tertiary-container shrink-0 mt-0.5">warning</span>
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-[12.5px] font-bold text-on-surface">${ev.title}</span>
+                  <span class="text-[11px] font-bold text-on-tertiary-container">${ev.severity}</span>
+                </div>
+                <p class="text-[11px] text-on-surface-variant mt-0.5">${ev.finding}</p>
               </div>
-              <p class="text-[11px] text-on-surface-variant mt-0.5">${ev.finding}</p>
-            </div>
-          `;
-          evalList.appendChild(div);
-        });
+            `;
+            evalList.appendChild(div);
+          });
+        }
       }
 
       renderDashboardLivePanels();
