@@ -759,11 +759,6 @@
               </select>
               <select id="act-filter-worker" onchange="filterActivities()" class="px-3 py-2 bg-surface-container-low rounded-xl text-[12.5px] text-on-surface focus:outline-none border border-transparent">
                 <option value="Semua Teknisi">Semua Teknisi</option>
-                <option value="Wayan G.">Wayan G.</option>
-                <option value="Made S.">Made S.</option>
-                <option value="Ketut A.">Ketut A.</option>
-                <option value="Komang D.">Komang D.</option>
-                <option value="Nyoman Sudiarta">Nyoman Sudiarta</option>
               </select>
               <button onclick="resetActivityFilters()" title="Reset Filter" class="p-2 text-outline hover:text-on-surface rounded-xl hover:bg-surface-container-high transition-colors">
                 <span class="material-symbols-outlined text-[18px]">refresh</span>
@@ -2114,11 +2109,6 @@
             <label class="block text-outline font-semibold mb-1">PIC / Teknisi</label>
             <select id="form-wo-pic" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
               <option value="Belum Ditugaskan">Belum Ditugaskan</option>
-              <option value="Wayan G.">Wayan G.</option>
-              <option value="Made S.">Made S.</option>
-              <option value="Ketut A.">Ketut A.</option>
-              <option value="Komang D.">Komang D.</option>
-              <option value="Nyoman Sudiarta">Nyoman Sudiarta</option>
             </select>
           </div>
           <div>
@@ -3759,9 +3749,9 @@
       if (woPicSelect) {
         const curVal = woPicSelect.value;
         woPicSelect.innerHTML = '<option value="Belum Ditugaskan">Belum Ditugaskan</option>';
-        const list = (employees && employees.length > 0)
-          ? employees.map(e => e.employee_name || e.employee_id).filter(Boolean)
-          : getDailyWorkerNames();
+        const list = (employees || [])
+          .map(e => e.employee_name || e.employee_id)
+          .filter(Boolean);
         list.forEach(name => {
           const opt = document.createElement('option');
           opt.value = name;
@@ -4910,13 +4900,20 @@
           .map(e => e.employee_name || e.employee_id)
           .filter(Boolean);
       }
-      return ['Wayan G.', 'Made S.', 'Ketut A.', 'Komang D.', 'Nyoman Sudiarta'];
+      return [];
     }
 
     function populateDailyWorkerSelect(sel) {
       if (!sel) return;
       const names = getDailyWorkerNames();
       sel.innerHTML = '';
+      if (names.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.innerText = '-- Belum ada staff di Google Sheet --';
+        sel.appendChild(opt);
+        return;
+      }
       names.forEach(name => {
         const opt = document.createElement('option');
         opt.value = name;
@@ -5054,7 +5051,7 @@
         }
         const category = tr.querySelector('.daily-row-cat')?.value || 'Electrical';
         const status = tr.querySelector('.daily-row-status')?.value || 'Done';
-        const worker = tr.querySelector('.daily-row-worker')?.value || 'Wayan G.';
+        const worker = tr.querySelector('.daily-row-worker')?.value || '';
         const rawNote = tr.querySelector('.daily-row-notes')?.value.trim() || '';
         const notes = `[Shift: ${shift}]` + (rawNote ? ` ${rawNote}` : '');
 
@@ -5069,7 +5066,7 @@
           materials_used: rawNote,
           notes: notes,
           input_mode: 'Daily',
-          workers: [worker]
+          workers: worker ? [worker] : []
         });
       });
 
@@ -5117,7 +5114,7 @@
           location_id: document.getElementById('weekly-location').value,
           status: document.getElementById('weekly-status').value,
           notes: document.getElementById('weekly-notes').value,
-          workers: ['Made S.', 'Ketut A.']
+          workers: getDailyWorkerNames().slice(0, 1)
         }]
       });
 
@@ -6254,7 +6251,7 @@
         return staffStats[clean];
       };
 
-      ['Wayan G.', 'Made S.', 'Ketut A.', 'Komang D.', 'Nyoman Sudiarta'].forEach(ensureStaff);
+      (state.employees || []).forEach(emp => ensureStaff(emp.employee_name || emp.employee_id));
 
       (state.activities || []).forEach(a => {
         const dt = String(a.activity_date || '');
@@ -6284,6 +6281,12 @@
       let totalCur = 0;
       let totalPrev = 0;
       tbody.innerHTML = '';
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-outline text-[12px]">Belum ada data staff dari Google Spreadsheet (tab EMPLOYEES).</td></tr>';
+        if (sumEl) sumEl.innerText = '0 staff tercatat';
+        return;
+      }
 
       list.forEach(s => {
         totalCur += s.cur;
