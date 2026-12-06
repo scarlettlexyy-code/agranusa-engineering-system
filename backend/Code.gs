@@ -147,7 +147,15 @@ function dispatchAction(action, payload) {
       const employees = getTableData('EMPLOYEES');
       const locations = getTableData('LOCATIONS');
 
-      const activities = getTableData('ACTIVITIES');
+      const rawActivities = getTableData('ACTIVITIES');
+      const actWorkers = getTableData('ACTIVITY_WORKERS');
+      const activities = rawActivities.map(a => {
+        const wList = actWorkers.filter(w => String(w.activity_id) === String(a.activity_id)).map(w => w.employee_id);
+        return Object.assign({}, a, {
+          job_category: a.job_category || 'Mechanical',
+          workers: wList
+        });
+      }).sort((a, b) => String(b.activity_date || '').localeCompare(String(a.activity_date || '')));
       const actTotal = activities.length;
       const actDone = activities.filter(a => a.status === 'Done').length;
       const actProg = activities.filter(a => a.status === 'In Progress').length;
@@ -370,7 +378,15 @@ function dispatchAction(action, payload) {
     // 1. DASHBOARD SUMMARY
     // ==========================================
     case 'dashboard.get': {
-      const activities = getTableData('ACTIVITIES');
+      const rawActivities = getTableData('ACTIVITIES');
+      const actWorkers = getTableData('ACTIVITY_WORKERS');
+      const activities = rawActivities.map(a => {
+        const wList = actWorkers.filter(w => String(w.activity_id) === String(a.activity_id)).map(w => w.employee_id);
+        return Object.assign({}, a, {
+          job_category: a.job_category || 'Mechanical',
+          workers: wList
+        });
+      }).sort((a, b) => String(b.activity_date || '').localeCompare(String(a.activity_date || '')));
       const projects = getTableData('PROJECTS');
       const workOrders = getTableData('WORK_ORDERS');
       const purchases = getTableData('PURCHASE_SUMMARY');

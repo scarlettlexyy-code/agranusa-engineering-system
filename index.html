@@ -3782,7 +3782,7 @@
     // Main Data Loader (High-Speed Batch Sync with Cache Fallback)
     async function loadAllData() {
       // Bersihkan cache lama yang masih berisi data dummy (sekali jalan)
-      const DATA_VERSION = 'prod-clean-v1';
+      const DATA_VERSION = 'prod-clean-v2';
       try {
         if (localStorage.getItem('agranusa_data_version') !== DATA_VERSION) {
           Object.keys(localStorage).forEach(k => {
@@ -3835,8 +3835,9 @@
       if (masterRes && masterRes.success && masterRes.employees) updateEmployeeList(masterRes.employees);
       if (dashRes && dashRes.success) renderDashboard(dashRes);
       if (actRes && actRes.success && actRes.data) {
-        state.activities = actRes.data;
-        state.filteredActivities = [...actRes.data];
+        const normalizedActs = sortActivitiesNewestFirst(actRes.data.map(normalizeActivity));
+        state.activities = normalizedActs;
+        state.filteredActivities = [...normalizedActs];
         filterActivities();
         updateActivityKPIs(actRes.kpis);
       }
@@ -3897,10 +3898,22 @@
       if (bundle.master && bundle.master.employees) updateEmployeeList(bundle.master.employees);
       if (bundle.dashboard) renderDashboard(bundle.dashboard);
       if (bundle.activities && bundle.activities.data) {
-        state.activities = bundle.activities.data;
-        state.filteredActivities = [...bundle.activities.data];
+        const normalizedActs = sortActivitiesNewestFirst(bundle.activities.data.map(normalizeActivity));
+        state.activities = normalizedActs;
+        state.filteredActivities = [...normalizedActs];
         filterActivities();
         updateActivityKPIs(bundle.activities.kpis);
+        if (saveToCache && normalizedActs.length > 0 && normalizedActs.every(a => !a.workers || a.workers.length === 0)) {
+          ApiClient.call('activity.list', { period: state.currentPeriod }).then(actRes => {
+            if (actRes && actRes.success && Array.isArray(actRes.data)) {
+              const enriched = sortActivitiesNewestFirst(actRes.data.map(normalizeActivity));
+              state.activities = enriched;
+              state.filteredActivities = [...enriched];
+              filterActivities();
+              renderStaffPerformance();
+            }
+          }).catch(() => {});
+        }
       }
       if (bundle.projects && bundle.projects.data) {
         state.projects = bundle.projects.data;
@@ -4074,6 +4087,45 @@
     };
 
     // ACTIVITY MODULE LOGIC
+    function normalizeSheetDate(val) {
+      if (!val) return '';
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      if (str.includes('T')) {
+        const d = new Date(str);
+        if (!isNaN(d.getTime())) {
+          // Format dalam zona waktu Asia/Makassar (WITA, UTC+8)
+          const wita = new Date(d.getTime() + (8 * 60 * 60 * 1000));
+          const y = wita.getUTCFullYear();
+          const m = String(wita.getUTCMonth() + 1).padStart(2, '0');
+          const day = String(wita.getUTCDate()).padStart(2, '0');
+          return `${y}-${m}-${day}`;
+        }
+      }
+      return str.substring(0, 10);
+    }
+
+    function normalizeActivity(a) {
+      if (!a) return a;
+      return {
+        ...a,
+        activity_date: normalizeSheetDate(a.activity_date),
+        workers: Array.isArray(a.workers) ? a.workers : (a.workers ? [a.workers] : [])
+      };
+    }
+
+    function sortActivitiesNewestFirst(list) {
+      return [...(list || [])].sort((a, b) => {
+        const da = String(a.activity_date || '');
+        const db = String(b.activity_date || '');
+        if (db !== da) return db.localeCompare(da);
+        const ca = String(a.created_at || '');
+        const cb = String(b.created_at || '');
+        if (cb !== ca) return cb.localeCompare(ca);
+        return String(b.activity_id || '').localeCompare(String(a.activity_id || ''));
+      });
+    }
+
     window.filterActivities = function() {
       const qInput = document.getElementById('act-search');
       const q = (qInput ? qInput.value : '').toLowerCase();
@@ -5095,12 +5147,22 @@
 
       try {
         const results = await Promise.all(items.map(item => ApiClient.call('activity.create', item)));
-        const okCount = results.filter(r => r && r.success).length;
-        if (okCount > 0) {
+        const okResults = results.filter(r => r && r.success);
+        if (okResults.length > 0) {
+          okResults.forEach((r, idx) => {
+            if (r.data) {
+              const created = normalizeActivity(Object.assign({}, r.data, { workers: items[idx]?.workers || [] }));
+              if (!state.activities.some(a => a.activity_id === created.activity_id)) {
+                state.activities.unshift(created);
+              }
+            }
+          });
+          state.actPage = 1;
+          filterActivities();
           closeModal('modal-daily');
           initDailyActivityRows(10);
           document.getElementById('form-act-date').value = getTodayISO();
-          showToast(`${okCount} aktivitas Shift ${shift} berhasil disimpan!`);
+          showToast(`${okResults.length} aktivitas Shift ${shift} berhasil disimpan!`);
           loadAllData();
         } else {
           showToast('Gagal menyimpan aktivitas. Silakan coba lagi.', true);
