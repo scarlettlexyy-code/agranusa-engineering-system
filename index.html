@@ -3119,12 +3119,22 @@
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ action, payload })
             });
-            if (res.ok) {
-              const data = await res.json();
-              if (data && data.success) return data;
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data && data.success) {
+              return data;
             }
+            const errMsg = (data && (data.error || data.message)) || `HTTP ${res.status}`;
+            console.error(`[ApiClient] GAS error pada '${action}':`, errMsg, data);
+            if (!window._gasErrorShown) {
+              window._gasErrorShown = true;
+              showToast(`Gagal sinkron ke Google Sheets (${errMsg}). Pastikan backend/Code.gs sudah di-deploy di Apps Script.`, true);
+              setTimeout(() => { window._gasErrorShown = false; }, 6000);
+            }
+            return { success: false, error: errMsg, raw: data };
           } catch (err) {
-            console.warn(`[ApiClient] Server call to '${action}' fallback to local reactive store:`, err);
+            console.error(`[ApiClient] Network error pada '${action}':`, err);
+            showToast(`Gagal terhubung ke server Google Sheets: ${err.message}`, true);
+            return { success: false, error: err.message };
           }
         }
         return this.mockFallback(action, payload);
@@ -3149,7 +3159,7 @@
             kpiCards: {
               activities: { total, done, inProgress: inProg, pending, completionRate: compRate },
               projects: { total: mockStore.projects.length, totalBudget, totalCost, overBudgetCount },
-              energy: { totalCost: totalEnergyCost || 71762500, budgetPlafon: 78000000 },
+              energy: { totalCost: totalEnergyCost, budgetPlafon: 78000000 },
               purchase: { totalAmount: mockStore.purchase.current.total_amount }
             },
             topEvaluations: mockStore.evaluations
