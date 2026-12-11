@@ -234,15 +234,15 @@
               </div>
             </div>
             <div class="my-3 flex items-baseline gap-2">
-              <span class="text-[28px] font-bold text-on-surface tracking-tight" id="dash-kpi-total-tasks">148</span>
+              <span class="text-[28px] font-bold text-on-surface tracking-tight" id="dash-kpi-total-tasks">0</span>
               <span class="text-[13px] text-outline font-normal">Task</span>
             </div>
             <div class="pt-2 border-t border-surface-container flex flex-col gap-1">
-              <div class="flex items-center gap-1 text-[12px] text-secondary font-semibold">
-                <span class="material-symbols-outlined text-[15px]">arrow_upward</span> +5.2% vs Bulan Lalu
+              <div class="flex items-center gap-1 text-[12px] text-secondary font-semibold" id="dash-kpi-tasks-trend">
+                <span class="material-symbols-outlined text-[15px]">task_alt</span> 0% Selesai
               </div>
               <div class="text-[11.5px] text-on-surface-variant font-medium">
-                <span class="text-secondary font-bold" id="dash-kpi-done-tasks">118 Selesai</span> • <span id="dash-kpi-prog-tasks">22 Berjalan</span> • <span id="dash-kpi-pend-tasks">8 Tertunda</span>
+                <span class="text-secondary font-bold" id="dash-kpi-done-tasks">0 Selesai</span> • <span id="dash-kpi-prog-tasks">0 Berjalan</span> • <span id="dash-kpi-pend-tasks">0 Tertunda</span>
               </div>
             </div>
           </div>
@@ -256,15 +256,15 @@
               </div>
             </div>
             <div class="my-3 flex items-baseline gap-2">
-              <span class="text-[28px] font-bold text-on-surface tracking-tight" id="dash-kpi-projects">12</span>
+              <span class="text-[28px] font-bold text-on-surface tracking-tight" id="dash-kpi-projects">0</span>
               <span class="text-[13px] text-outline font-normal">Proyek</span>
             </div>
             <div class="pt-2 border-t border-surface-container flex flex-col gap-1">
-              <div class="flex items-center gap-1 text-[12px] text-secondary font-semibold">
-                <span class="material-symbols-outlined text-[15px]">add_circle</span> +2 Proyek Baru
+              <div class="flex items-center gap-1 text-[12px] text-secondary font-semibold" id="dash-kpi-projects-sub">
+                <span class="material-symbols-outlined text-[15px]">architecture</span> 0 Proyek Aktif
               </div>
               <div class="text-[11.5px] text-on-surface-variant font-medium">
-                Realisasi: <strong class="text-on-surface" id="dash-kpi-project-cost">Rp 142,5 Jt</strong> / <span id="dash-kpi-project-budget">Rp 185 Jt</span>
+                Realisasi: <strong class="text-on-surface" id="dash-kpi-project-cost">Rp 0</strong> / <span id="dash-kpi-project-budget">Rp 0</span>
               </div>
             </div>
           </div>
@@ -278,15 +278,15 @@
               </div>
             </div>
             <div class="my-3 flex items-baseline gap-2">
-              <span class="text-[28px] font-bold text-on-surface tracking-tight" id="dash-kpi-energy-cost">Rp 71,76</span>
+              <span class="text-[28px] font-bold text-on-surface tracking-tight" id="dash-kpi-energy-cost">Rp 0,00</span>
               <span class="text-[14px] text-outline font-semibold">Jt</span>
             </div>
             <div class="pt-2 border-t border-surface-container flex flex-col gap-1">
-              <div class="flex items-center gap-1 text-[12px] text-secondary font-semibold">
-                <span class="material-symbols-outlined text-[15px]">arrow_downward</span> -2.4% vs Plafon Budget
+              <div class="flex items-center gap-1 text-[12px] text-secondary font-semibold" id="dash-kpi-energy-budget-diff">
+                <span class="material-symbols-outlined text-[15px]">bolt</span> 0% dari Plafon Budget
               </div>
-              <div class="text-[11.5px] text-on-surface-variant font-medium">
-                Plafon Rp 78 Jt • Tersisa Rp 6,23 Jt
+              <div class="text-[11.5px] text-on-surface-variant font-medium" id="dash-kpi-energy-budget-rem">
+                Plafon Rp 78 Jt • Tersisa Rp 78,0 Jt
               </div>
             </div>
           </div>
@@ -300,15 +300,15 @@
               </div>
             </div>
             <div class="my-3 flex items-baseline gap-2">
-              <span class="text-[28px] font-bold text-on-surface tracking-tight" id="dash-kpi-purchase">Rp 35,40</span>
+              <span class="text-[28px] font-bold text-on-surface tracking-tight" id="dash-kpi-purchase">Rp 0,00</span>
               <span class="text-[14px] text-outline font-semibold">Jt</span>
             </div>
             <div class="pt-2 border-t border-surface-container flex flex-col gap-1">
-              <div class="flex items-center gap-1 text-[12px] text-secondary font-semibold">
+              <div class="flex items-center gap-1 text-[12px] text-secondary font-semibold" id="dash-kpi-purchase-status">
                 <span class="material-symbols-outlined text-[15px]">check_circle</span> Status Terkendali
               </div>
-              <div class="text-[11.5px] text-on-surface-variant font-medium">
-                Hemat 8.7% dari pagu bulanan
+              <div class="text-[11.5px] text-on-surface-variant font-medium" id="dash-kpi-purchase-sub">
+                0 transaksi tercatat bulan ini
               </div>
             </div>
           </div>
@@ -357,16 +357,16 @@
                 <line x1="0" y1="120" x2="700" y2="120" stroke="#e0e3e2" stroke-dasharray="4"/>
 
                 <!-- Electricity Curve Area & Line -->
-                <path d="M 0,130 Q 150,120 280,100 T 350,20 T 420,95 T 560,110 T 700,125 L 700,150 L 0,150 Z" fill="url(#elecGrad)" />
-                <path d="M 0,130 Q 150,120 280,100 T 350,20 T 420,95 T 560,110 T 700,125" fill="none" stroke="#004d40" stroke-width="3" stroke-linecap="round"/>
+                <path id="dash-chart-elec-area" d="M 0,145 L 700,145 L 700,150 L 0,150 Z" fill="url(#elecGrad)" />
+                <path id="dash-chart-elec-line" d="M 0,145 L 700,145" fill="none" stroke="#004d40" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 
                 <!-- Task Curve Area & Line -->
-                <path d="M 0,140 Q 140,135 280,115 T 350,35 T 420,105 T 560,120 T 700,135 L 700,150 L 0,150 Z" fill="url(#taskGrad)" />
-                <path d="M 0,140 Q 140,135 280,115 T 350,35 T 420,105 T 560,120 T 700,135" fill="none" stroke="#006c49" stroke-width="2.5" stroke-dasharray="6 3"/>
+                <path id="dash-chart-task-area" d="M 0,148 L 700,148 L 700,150 L 0,150 Z" fill="url(#taskGrad)" />
+                <path id="dash-chart-task-line" d="M 0,148 L 700,148" fill="none" stroke="#006c49" stroke-width="2.5" stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round"/>
 
-                <circle cx="350" cy="20" r="5" fill="#004d40" stroke="#fff" stroke-width="2"/>
-                <circle cx="350" cy="35" r="4" fill="#006c49" stroke="#fff" stroke-width="2"/>
-                <line x1="350" y1="20" x2="350" y2="150" stroke="#004d40" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <circle id="dash-chart-peak-dot-elec" cx="350" cy="145" r="5" fill="#004d40" stroke="#fff" stroke-width="2"/>
+                <circle id="dash-chart-peak-dot-task" cx="350" cy="148" r="4" fill="#006c49" stroke="#fff" stroke-width="2"/>
+                <line id="dash-chart-peak-line" x1="350" y1="145" x2="350" y2="150" stroke="#004d40" stroke-width="1.5" stroke-dasharray="3 3"/>
               </svg>
 
               <!-- X-Axis Labels -->
@@ -388,9 +388,9 @@
                 <span class="ml-2 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[10px] font-bold" id="dash-chart-valid-badge">Valid</span>
               </div>
               <div class="flex items-center gap-6">
-                <span>Puncak: <strong class="text-secondary-fixed" id="dash-chart-peak-summary">Tgl 16 • 1.020 kWh</strong></span>
-                <span>Tugas Tertutup: <strong id="dash-bar-closed-tasks">118 Pekerjaan</strong></span>
-                <span>Efisiensi: <strong class="text-secondary-fixed">94% Sesuai Rencana</strong></span>
+                <span>Puncak: <strong class="text-secondary-fixed" id="dash-chart-peak-summary">—</strong></span>
+                <span>Tugas Tertutup: <strong id="dash-bar-closed-tasks">0 Pekerjaan</strong></span>
+                <span>Efisiensi: <strong class="text-secondary-fixed" id="dash-efficiency-text">0% Sesuai Rencana</strong></span>
               </div>
             </div>
           </div>
@@ -409,9 +409,9 @@
             <div class="flex items-center justify-center my-4 relative">
               <svg viewBox="0 0 100 100" class="w-36 h-36 -rotate-90">
                 <circle cx="50" cy="50" r="38" fill="none" stroke="#e0e3e2" stroke-width="14"/>
-                <circle cx="50" cy="50" r="38" fill="none" stroke="#004d40" stroke-width="14" stroke-dasharray="131.3 238.7" stroke-dashoffset="0"/>
-                <circle cx="50" cy="50" r="38" fill="none" stroke="#006c49" stroke-width="14" stroke-dasharray="95.5 238.7" stroke-dashoffset="-131.3"/>
-                <circle cx="50" cy="50" r="38" fill="none" stroke="#f49d0a" stroke-width="14" stroke-dasharray="11.9 238.7" stroke-dashoffset="-226.8"/>
+                <circle id="dash-donut-arc-completed" cx="50" cy="50" r="38" fill="none" stroke="#004d40" stroke-width="14" stroke-dasharray="0 238.7" stroke-dashoffset="0"/>
+                <circle id="dash-donut-arc-inprogress" cx="50" cy="50" r="38" fill="none" stroke="#006c49" stroke-width="14" stroke-dasharray="0 238.7" stroke-dashoffset="0"/>
+                <circle id="dash-donut-arc-planning" cx="50" cy="50" r="38" fill="none" stroke="#f49d0a" stroke-width="14" stroke-dasharray="0 238.7" stroke-dashoffset="0"/>
               </svg>
               <div class="absolute flex flex-col items-center">
                 <span class="text-[24px] font-bold text-primary leading-none" id="dash-donut-total-count">12</span>
@@ -471,25 +471,25 @@
               <!-- Radial Gauges Row -->
               <div class="grid grid-cols-3 gap-2 my-5 text-center">
                 <div class="p-3 rounded-xl bg-surface-container-low flex flex-col items-center">
-                  <div class="w-12 h-12 rounded-full border-4 border-secondary flex items-center justify-center font-bold text-[14px] text-primary">
-                    94%
+                  <div id="dash-val-elec-pct" class="w-12 h-12 rounded-full border-4 border-secondary flex items-center justify-center font-bold text-[14px] text-primary">
+                    0%
                   </div>
                   <span class="text-[11px] font-semibold text-on-surface mt-2">Listrik</span>
-                  <span class="text-[9.5px] text-secondary font-medium">Valid Teruji</span>
+                  <span id="dash-val-elec-status" class="text-[9.5px] text-secondary font-medium">Belum Ada Data</span>
                 </div>
                 <div class="p-3 rounded-xl bg-surface-container-low flex flex-col items-center">
-                  <div class="w-12 h-12 rounded-full border-4 border-on-tertiary-container flex items-center justify-center font-bold text-[14px] text-primary">
-                    04%
+                  <div id="dash-val-water-pct" class="w-12 h-12 rounded-full border-4 border-on-tertiary-container flex items-center justify-center font-bold text-[14px] text-primary">
+                    0%
                   </div>
                   <span class="text-[11px] font-semibold text-on-surface mt-2">Air PDAM</span>
-                  <span class="text-[9.5px] text-on-tertiary-container font-medium">Perlu Review</span>
+                  <span id="dash-val-water-status" class="text-[9.5px] text-on-tertiary-container font-medium">Belum Ada Data</span>
                 </div>
                 <div class="p-3 rounded-xl bg-surface-container-low flex flex-col items-center">
-                  <div class="w-12 h-12 rounded-full border-4 border-primary-container flex items-center justify-center font-bold text-[14px] text-primary">
-                    02%
+                  <div id="dash-val-fuel-pct" class="w-12 h-12 rounded-full border-4 border-primary-container flex items-center justify-center font-bold text-[14px] text-primary">
+                    0%
                   </div>
                   <span class="text-[11px] font-semibold text-on-surface mt-2">Fuel Genset</span>
-                  <span class="text-[9.5px] text-outline font-medium">Kalibrasi</span>
+                  <span id="dash-val-fuel-status" class="text-[9.5px] text-outline font-medium">Belum Ada Data</span>
                 </div>
               </div>
             </div>
@@ -1264,17 +1264,17 @@
         </div>
 
         <!-- Anomaly Alert Banner -->
-        <div class="bg-tertiary-fixed/35 border-l-4 border-on-tertiary-container rounded-r-2xl p-4 flex items-start gap-3 shadow-sm" id="energy-anomaly-banner">
+        <div class="hidden bg-tertiary-fixed/35 border-l-4 border-on-tertiary-container rounded-r-2xl p-4 flex items-start gap-3 shadow-sm" id="energy-anomaly-banner">
           <div class="w-8 h-8 rounded-xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-container shrink-0 mt-0.5">
             <span class="material-symbols-outlined text-[20px]">warning</span>
           </div>
           <div class="flex-1 flex flex-col md:flex-row md:items-center justify-between gap-2">
             <div>
-              <div class="text-[13.5px] font-bold text-on-surface">Pemberitahuan Validasi Anomali: Selisih Meter Air PDAM</div>
-              <p class="text-[12px] text-on-surface-variant mt-0.5">Pada tanggal <strong>16 Mei 2026</strong> terdeteksi lonjakan tidak wajar sebesar <strong class="text-error">+35 m³</strong> (98 m³ vs rata-rata harian 61 m³).</p>
+              <div class="text-[13.5px] font-bold text-on-surface" id="energy-anomaly-title">Pemberitahuan Validasi Anomali</div>
+              <p class="text-[12px] text-on-surface-variant mt-0.5" id="energy-anomaly-desc">—</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <span class="px-2.5 py-1 rounded-full bg-tertiary-container text-white text-[10px] font-bold uppercase tracking-wider">Investigasi Eng Head</span>
+              <span class="px-2.5 py-1 rounded-full bg-tertiary-container text-white text-[10px] font-bold uppercase tracking-wider" id="energy-anomaly-badge">Investigasi Eng Head</span>
             </div>
           </div>
         </div>
@@ -1291,13 +1291,13 @@
                 </div>
               </div>
               <div class="mt-3 flex items-baseline gap-2">
-                <span class="text-[26px] font-bold text-on-surface" id="eng-kpi-elec-kwh">28,450</span>
+                <span class="text-[26px] font-bold text-on-surface" id="eng-kpi-elec-kwh">0</span>
                 <span class="text-[13px] text-outline font-semibold">kWh</span>
               </div>
-              <div class="text-[14px] font-bold text-on-surface-variant mt-0.5" id="eng-kpi-elec-cost">Rp 41.252.500</div>
+              <div class="text-[14px] font-bold text-on-surface-variant mt-0.5" id="eng-kpi-elec-cost">Rp 0</div>
             </div>
             <div class="mt-4 pt-3 border-t border-surface-container flex items-center justify-between text-[11px]">
-              <span class="text-secondary font-semibold flex items-center gap-0.5"><span class="material-symbols-outlined text-[13px]">arrow_upward</span> +2.4% vs Apr</span>
+              <span class="text-secondary font-semibold" id="eng-kpi-elec-count">0 catatan bulan ini</span>
               <span class="text-outline">Tarif: Rp 2.005/kWh (+7% PPJU)</span>
             </div>
           </div>
@@ -1312,13 +1312,13 @@
                 </div>
               </div>
               <div class="mt-3 flex items-baseline gap-2">
-                <span class="text-[26px] font-bold text-on-surface" id="eng-kpi-water-m3">1,840</span>
+                <span class="text-[26px] font-bold text-on-surface" id="eng-kpi-water-m3">0</span>
                 <span class="text-[13px] text-outline font-semibold">m³</span>
               </div>
-              <div class="text-[14px] font-bold text-on-surface-variant mt-0.5" id="eng-kpi-water-cost">Rp 16.560.000</div>
+              <div class="text-[14px] font-bold text-on-surface-variant mt-0.5" id="eng-kpi-water-cost">Rp 0</div>
             </div>
             <div class="mt-4 pt-3 border-t border-surface-container flex items-center justify-between text-[11px]">
-              <span class="text-error font-semibold flex items-center gap-0.5"><span class="material-symbols-outlined text-[13px]">arrow_upward</span> +14.2% Spike Alert</span>
+              <span class="text-secondary font-semibold" id="eng-kpi-water-count">0 catatan bulan ini</span>
               <span class="text-outline">Tarif: Rp 18.862/m³</span>
             </div>
           </div>
@@ -1333,14 +1333,14 @@
                 </div>
               </div>
               <div class="mt-3 flex items-baseline gap-2">
-                <span class="text-[26px] font-bold text-on-surface" id="eng-kpi-gas-kg">850</span>
+                <span class="text-[26px] font-bold text-on-surface" id="eng-kpi-gas-kg">0</span>
                 <span class="text-[13px] text-outline font-semibold">kg</span>
               </div>
-              <div class="text-[14px] font-bold text-on-surface-variant mt-0.5" id="eng-kpi-gas-cost">Rp 7.650.000</div>
+              <div class="text-[14px] font-bold text-on-surface-variant mt-0.5" id="eng-kpi-gas-cost">Rp 0</div>
             </div>
             <div class="mt-4 pt-3 border-t border-surface-container flex items-center justify-between text-[11px]">
-              <span class="text-secondary font-semibold flex items-center gap-0.5"><span class="material-symbols-outlined text-[13px]">trending_flat</span> ~1.8% Stabil</span>
-              <span class="text-outline">Tarif: TBD (Manual)</span>
+              <span class="text-secondary font-semibold" id="eng-kpi-gas-count">0 catatan bulan ini</span>
+              <span class="text-outline">Tarif: Input Manual</span>
             </div>
           </div>
 
@@ -1354,13 +1354,13 @@
                 </div>
               </div>
               <div class="mt-3 flex items-baseline gap-2">
-                <span class="text-[26px] font-bold text-on-surface" id="eng-kpi-fuel-liter">420</span>
+                <span class="text-[26px] font-bold text-on-surface" id="eng-kpi-fuel-liter">0</span>
                 <span class="text-[13px] text-outline font-semibold">Liter</span>
               </div>
-              <div class="text-[14px] font-bold text-on-surface-variant mt-0.5" id="eng-kpi-fuel-cost">Rp 6.300.000</div>
+              <div class="text-[14px] font-bold text-on-surface-variant mt-0.5" id="eng-kpi-fuel-cost">Rp 0</div>
             </div>
             <div class="mt-4 pt-3 border-t border-surface-container flex items-center justify-between text-[11px]">
-              <span class="text-on-surface-variant font-medium">Uji Rutin 14 Jam</span>
+              <span class="text-on-surface-variant font-medium" id="eng-kpi-fuel-count">0 catatan bulan ini</span>
               <span class="text-outline">Tarif: Rp 22.000/Liter</span>
             </div>
           </div>
@@ -3719,6 +3719,10 @@
       if (purPeriodTitle) purPeriodTitle.innerText = periodLabel;
       const actPeriodLbl = document.getElementById('act-period-label');
       if (actPeriodLbl) actPeriodLbl.innerText = periodLabel;
+      filterEnergy();
+      filterDailyOpex();
+      renderDashboardLivePanels();
+      renderStaffPerformance();
       loadAllData();
       showToast(`Periode diubah ke ${periodLabel}`);
     };
@@ -3782,7 +3786,7 @@
     // Main Data Loader (High-Speed Batch Sync with Cache Fallback)
     async function loadAllData() {
       // Bersihkan cache lama yang masih berisi data dummy (sekali jalan)
-      const DATA_VERSION = 'prod-clean-v2';
+      const DATA_VERSION = 'prod-clean-v3';
       try {
         if (localStorage.getItem('agranusa_data_version') !== DATA_VERSION) {
           Object.keys(localStorage).forEach(k => {
@@ -3848,8 +3852,9 @@
         updateProjectKPIs(prjRes.kpis);
       }
       if (engRes && engRes.success && engRes.data) {
-        state.energy = engRes.data;
-        state.filteredEnergy = [...engRes.data];
+        const normalizedEng = sortEnergyNewestFirst(engRes.data.map(normalizeEnergyRecord));
+        state.energy = normalizedEng;
+        state.filteredEnergy = [...normalizedEng];
         filterEnergy();
       }
       if (woRes && woRes.success && woRes.data) {
@@ -3922,8 +3927,9 @@
         updateProjectKPIs(bundle.projects.kpis);
       }
       if (bundle.energy && bundle.energy.data) {
-        state.energy = bundle.energy.data;
-        state.filteredEnergy = [...bundle.energy.data];
+        const normalizedEng = sortEnergyNewestFirst(bundle.energy.data.map(normalizeEnergyRecord));
+        state.energy = normalizedEng;
+        state.filteredEnergy = [...normalizedEng];
         filterEnergy();
       }
       if (bundle.workOrders && bundle.workOrders.data) {
@@ -3968,69 +3974,20 @@
     }
 
     function renderDashboard(res) {
-      if (!res || !res.kpiCards) return;
-      const act = res.kpiCards.activities || { total: 0, done: 0, inProgress: 0, pending: 0 };
-      const elActTotal = document.getElementById('dash-kpi-total-tasks');
-      if (elActTotal) elActTotal.innerText = act.total;
-      const elActDone = document.getElementById('dash-kpi-done-tasks');
-      if (elActDone) elActDone.innerText = `${act.done} Selesai`;
-      const elActProg = document.getElementById('dash-kpi-prog-tasks');
-      if (elActProg) elActProg.innerText = `${act.inProgress} Berjalan`;
-      const elActPend = document.getElementById('dash-kpi-pend-tasks');
-      if (elActPend) elActPend.innerText = `${act.pending} Tertunda`;
-      const elActBar = document.getElementById('dash-bar-closed-tasks');
-      if (elActBar) elActBar.innerText = `${act.done} Pekerjaan`;
-
-      const prj = res.kpiCards.projects || { total: 0, totalCost: 0, totalBudget: 0 };
-      const elPrjTotal = document.getElementById('dash-kpi-projects');
-      if (elPrjTotal) elPrjTotal.innerText = prj.total;
-      const elPrjCost = document.getElementById('dash-kpi-project-cost');
-      if (elPrjCost) elPrjCost.innerText = `Rp ${(prj.totalCost / 1000000).toFixed(1).replace('.', ',')} Jt`;
-      const elPrjBud = document.getElementById('dash-kpi-project-budget');
-      if (elPrjBud) elPrjBud.innerText = `Rp ${(prj.totalBudget / 1000000).toFixed(0)} Jt`;
-      const elDonutCount = document.getElementById('dash-donut-total-count');
-      if (elDonutCount) elDonutCount.innerText = prj.total;
-      const elDonutLbl = document.getElementById('dash-donut-total-label');
-      if (elDonutLbl) elDonutLbl.innerText = `${prj.total} Total`;
-
-      const eng = res.kpiCards.energy || { totalCost: 0 };
-      const elEngCost = document.getElementById('dash-kpi-energy-cost');
-      if (elEngCost) elEngCost.innerText = `Rp ${(eng.totalCost / 1000000).toFixed(2).replace('.', ',')}`;
-
-      const pur = res.kpiCards.purchase || { totalAmount: 0 };
-      const elPurCost = document.getElementById('dash-kpi-purchase');
-      if (elPurCost) elPurCost.innerText = `Rp ${(pur.totalAmount / 1000000).toFixed(2).replace('.', ',')}`;
-
-      // Project Donut Distribution
-      const prjCounts = {
-        completed: (state.projects || []).filter(p => p.status === 'Completed').length,
-        inProgress: (state.projects || []).filter(p => p.status === 'In Progress').length,
-        planning: (state.projects || []).filter(p => p.status === 'Planning' || p.status === 'On Hold').length,
-      };
-      const totalPrj = (state.projects || []).length || 1;
-      const compPct = Math.round((prjCounts.completed / totalPrj) * 100);
-      const progPct = Math.round((prjCounts.inProgress / totalPrj) * 100);
-      const planPct = Math.max(0, 100 - compPct - progPct);
-      const elComp = document.getElementById('dash-donut-completed-count');
-      if (elComp) elComp.innerText = `${compPct}% (${prjCounts.completed} Proyek)`;
-      const elProg = document.getElementById('dash-donut-inprogress-count');
-      if (elProg) elProg.innerText = `${progPct}% (${prjCounts.inProgress} Proyek)`;
-      const elPlan = document.getElementById('dash-donut-planning-count');
-      if (elPlan) elPlan.innerText = `${planPct}% (${prjCounts.planning} Proyek)`;
-
       // Dashboard Top Evaluations snippet
       const evalList = document.getElementById('dash-evaluations-list');
       const evalBadge = document.getElementById('dash-eval-alert-badge');
-      if (evalBadge && res.topEvaluations) {
-        const warnCount = res.topEvaluations.filter(e => e.severity === 'Perhatian' || e.severity === 'Kritis').length;
-        evalBadge.innerText = warnCount > 0 ? `${warnCount} Perhatian` : `${res.topEvaluations.length} Info`;
+      const topEvals = (res && res.topEvaluations) ? res.topEvaluations : (state.evaluations || []);
+      if (evalBadge) {
+        const warnCount = topEvals.filter(e => e.severity === 'Perhatian' || e.severity === 'Kritis').length;
+        evalBadge.innerText = warnCount > 0 ? `${warnCount} Perhatian` : `${topEvals.length} Info`;
       }
-      if (evalList && res.topEvaluations) {
+      if (evalList) {
         evalList.innerHTML = '';
-        if (res.topEvaluations.length === 0) {
+        if (topEvals.length === 0) {
           evalList.innerHTML = '<div class="p-4 rounded-xl bg-surface-container-low/60 text-center text-[12px] text-outline">Belum ada catatan evaluasi dari Google Sheet.</div>';
         } else {
-          res.topEvaluations.slice(0, 3).forEach(ev => {
+          topEvals.slice(0, 3).forEach(ev => {
             const div = document.createElement('div');
             div.className = 'p-3 rounded-xl bg-tertiary-fixed/30 border border-tertiary-fixed flex items-start gap-3';
             div.innerHTML = `
@@ -4053,6 +4010,7 @@
 
     window.renderDashboardLivePanels = function() {
       const curPeriod = state.currentPeriod || getCurrentPeriodISO();
+      const prevPeriod = getPrevPeriodISO(curPeriod);
       const periodLabel = formatPeriodID(curPeriod);
       const parts = curPeriod.split('-');
       const mIdx = Math.max(0, Math.min(11, (parseInt(parts[1], 10) || 1) - 1));
@@ -4063,27 +4021,227 @@
       const dashPeriodLbl = document.getElementById('dash-period-label');
       if (dashPeriodLbl) dashPeriodLbl.innerText = periodLabel;
 
+      // 1. Activities KPIs (filtered for curPeriod)
+      const periodActs = (state.activities || []).filter(a => String(a.activity_date || '').startsWith(curPeriod));
+      const prevActs = (state.activities || []).filter(a => String(a.activity_date || '').startsWith(prevPeriod));
+      const actTotal = periodActs.length;
+      const actDone = periodActs.filter(a => a.status === 'Done').length;
+      const actProg = periodActs.filter(a => a.status === 'In Progress').length;
+      const actPend = periodActs.filter(a => a.status === 'Pending').length;
+      const actRate = actTotal > 0 ? Math.round((actDone / actTotal) * 100) : 0;
+
+      const elActTotal = document.getElementById('dash-kpi-total-tasks');
+      if (elActTotal) elActTotal.innerText = actTotal;
+      const elActDone = document.getElementById('dash-kpi-done-tasks');
+      if (elActDone) elActDone.innerText = `${actDone} Selesai`;
+      const elActProg = document.getElementById('dash-kpi-prog-tasks');
+      if (elActProg) elActProg.innerText = `${actProg} Berjalan`;
+      const elActPend = document.getElementById('dash-kpi-pend-tasks');
+      if (elActPend) elActPend.innerText = `${actPend} Tertunda`;
+      const elActTrend = document.getElementById('dash-kpi-tasks-trend');
+      if (elActTrend) {
+        if (prevActs.length > 0) {
+          const diffPct = Math.round(((actTotal - prevActs.length) / prevActs.length) * 100);
+          elActTrend.innerHTML = `<span class="material-symbols-outlined text-[15px]">${diffPct >= 0 ? 'arrow_upward' : 'arrow_downward'}</span> ${diffPct >= 0 ? '+' : ''}${diffPct}% vs Bulan Lalu (${actRate}% Selesai)`;
+        } else {
+          elActTrend.innerHTML = `<span class="material-symbols-outlined text-[15px]">task_alt</span> ${actRate}% Tingkat Penyelesaian`;
+        }
+      }
+      const elActBar = document.getElementById('dash-bar-closed-tasks');
+      if (elActBar) elActBar.innerText = `${actDone} Pekerjaan`;
+      const elEff = document.getElementById('dash-efficiency-text');
+      if (elEff) elEff.innerText = `${actRate}% Sesuai Rencana`;
+
+      // 2. Projects KPIs & Donut Chart
+      const projects = state.projects || [];
+      const prjTotal = projects.length;
+      const prjCost = projects.reduce((s, p) => s + (parseFloat(p.project_cost) || 0), 0);
+      const prjBudget = projects.reduce((s, p) => s + (parseFloat(p.budget) || 0), 0);
+      const prjComp = projects.filter(p => p.status === 'Completed').length;
+      const prjProg = projects.filter(p => p.status === 'In Progress').length;
+      const prjPlan = projects.filter(p => p.status === 'Planning' || p.status === 'On Hold').length;
+
+      const elPrjTotal = document.getElementById('dash-kpi-projects');
+      if (elPrjTotal) elPrjTotal.innerText = prjTotal;
+      const elPrjCost = document.getElementById('dash-kpi-project-cost');
+      if (elPrjCost) elPrjCost.innerText = `Rp ${(prjCost / 1000000).toFixed(1).replace('.', ',')} Jt`;
+      const elPrjBud = document.getElementById('dash-kpi-project-budget');
+      if (elPrjBud) elPrjBud.innerText = `Rp ${(prjBudget / 1000000).toFixed(0)} Jt`;
+      const elPrjSub = document.getElementById('dash-kpi-projects-sub');
+      if (elPrjSub) elPrjSub.innerHTML = `<span class="material-symbols-outlined text-[15px]">architecture</span> ${prjProg} Sedang Berjalan • ${prjComp} Selesai`;
+
+      const elDonutCount = document.getElementById('dash-donut-total-count');
+      if (elDonutCount) elDonutCount.innerText = prjTotal;
+      const elDonutLbl = document.getElementById('dash-donut-total-label');
+      if (elDonutLbl) elDonutLbl.innerText = `${prjTotal} Total`;
+
+      const compPct = prjTotal > 0 ? Math.round((prjComp / prjTotal) * 100) : 0;
+      const progPct = prjTotal > 0 ? Math.round((prjProg / prjTotal) * 100) : 0;
+      const planPct = prjTotal > 0 ? Math.max(0, 100 - compPct - progPct) : 0;
+      const elComp = document.getElementById('dash-donut-completed-count');
+      if (elComp) elComp.innerText = `${compPct}% (${prjComp} Proyek)`;
+      const elProg = document.getElementById('dash-donut-inprogress-count');
+      if (elProg) elProg.innerText = `${progPct}% (${prjProg} Proyek)`;
+      const elPlan = document.getElementById('dash-donut-planning-count');
+      if (elPlan) elPlan.innerText = `${planPct}% (${prjPlan} Proyek)`;
+
+      const C = 238.7;
+      const lenComp = prjTotal > 0 ? (prjComp / prjTotal) * C : 0;
+      const lenProg = prjTotal > 0 ? (prjProg / prjTotal) * C : 0;
+      const lenPlan = prjTotal > 0 ? (prjPlan / prjTotal) * C : 0;
+      const arcComp = document.getElementById('dash-donut-arc-completed');
+      const arcProg = document.getElementById('dash-donut-arc-inprogress');
+      const arcPlan = document.getElementById('dash-donut-arc-planning');
+      if (arcComp) {
+        arcComp.setAttribute('stroke-dasharray', `${lenComp.toFixed(1)} ${C}`);
+        arcComp.setAttribute('stroke-dashoffset', '0');
+      }
+      if (arcProg) {
+        arcProg.setAttribute('stroke-dasharray', `${lenProg.toFixed(1)} ${C}`);
+        arcProg.setAttribute('stroke-dashoffset', `-${lenComp.toFixed(1)}`);
+      }
+      if (arcPlan) {
+        arcPlan.setAttribute('stroke-dasharray', `${lenPlan.toFixed(1)} ${C}`);
+        arcPlan.setAttribute('stroke-dashoffset', `-${(lenComp + lenProg).toFixed(1)}`);
+      }
+
+      // 3. Energy Cost KPI & Utility Validation Gauges (filtered for curPeriod)
+      const periodEnergy = (state.energy || []).filter(e => String(e.record_date || '').startsWith(curPeriod));
+      const totalEnergyCost = periodEnergy.reduce((s, e) => s + (parseFloat(e.calculated_cost) || 0), 0);
+      const engBudget = 78000000;
+      const elEngCost = document.getElementById('dash-kpi-energy-cost');
+      if (elEngCost) elEngCost.innerText = `Rp ${(totalEnergyCost / 1000000).toFixed(2).replace('.', ',')}`;
+      const elEngDiff = document.getElementById('dash-kpi-energy-budget-diff');
+      if (elEngDiff) {
+        const pctUsed = engBudget > 0 ? ((totalEnergyCost / engBudget) * 100).toFixed(1) : 0;
+        const isOver = totalEnergyCost > engBudget;
+        elEngDiff.className = `flex items-center gap-1 text-[12px] font-semibold ${isOver ? 'text-error' : 'text-secondary'}`;
+        elEngDiff.innerHTML = `<span class="material-symbols-outlined text-[15px]">${isOver ? 'arrow_upward' : 'bolt'}</span> ${pctUsed}% dari Plafon Budget (${periodEnergy.length} entri)`;
+      }
+      const elEngRem = document.getElementById('dash-kpi-energy-budget-rem');
+      if (elEngRem) {
+        const rem = Math.max(0, engBudget - totalEnergyCost);
+        elEngRem.innerText = `Plafon Rp 78 Jt • Tersisa Rp ${(rem / 1000000).toFixed(1).replace('.', ',')} Jt`;
+      }
+
+      const updateGauge = (cat, pctId, statusId) => {
+        const recs = periodEnergy.filter(e => e.category === cat);
+        const elPct = document.getElementById(pctId);
+        const elSt = document.getElementById(statusId);
+        if (recs.length === 0) {
+          if (elPct) elPct.innerText = '0%';
+          if (elSt) elSt.innerText = 'Belum Ada Data';
+          return;
+        }
+        const validCount = recs.filter(e => e.validation_status !== 'Anomali').length;
+        const pct = Math.round((validCount / recs.length) * 100);
+        if (elPct) elPct.innerText = `${pct}%`;
+        if (elSt) elSt.innerText = validCount === recs.length ? `${recs.length} Valid` : `${recs.length - validCount} Anomali`;
+      };
+      updateGauge('Listrik PLN', 'dash-val-elec-pct', 'dash-val-elec-status');
+      updateGauge('Air PDAM', 'dash-val-water-pct', 'dash-val-water-status');
+      updateGauge('Fuel Genset', 'dash-val-fuel-pct', 'dash-val-fuel-status');
+
+      // 4. Opex / Belanja Operasional KPI (filtered for curPeriod)
+      const periodOpex = (state.opexDaily || []).filter(o => String(o.record_date || '').startsWith(curPeriod) || String(o.reporting_period || '') === curPeriod);
+      const totalOpex = periodOpex.reduce((s, o) => s + (parseFloat(o.total_amount) || 0), 0);
+      const elPurCost = document.getElementById('dash-kpi-purchase');
+      if (elPurCost) elPurCost.innerText = `Rp ${(totalOpex / 1000000).toFixed(2).replace('.', ',')}`;
+      const elPurSub = document.getElementById('dash-kpi-purchase-sub');
+      if (elPurSub) elPurSub.innerText = `${periodOpex.length} transaksi opex bulan ${shortM}`;
+
+      // 5. Dynamic SVG Trend Line Chart (Daily Electricity kWh + Daily Tasks for curPeriod)
       const validBadge = document.getElementById('dash-chart-valid-badge');
-      if (validBadge) validBadge.innerText = `${periodLabel} Valid`;
-
-      const peakTitle = document.getElementById('dash-chart-peak-title');
-      if (peakTitle) peakTitle.innerText = `Puncak 16 ${shortM} 20:00 WITA`;
-
-      const peakSummary = document.getElementById('dash-chart-peak-summary');
-      if (peakSummary) peakSummary.innerText = `16 ${shortM} • 1.020 kWh`;
+      if (validBadge) validBadge.innerText = `${periodLabel} (${periodEnergy.length} entri)`;
 
       const xAxis = document.getElementById('dash-chart-xaxis');
+      const elecByDay = {};
+      periodEnergy.filter(e => e.category === 'Listrik PLN').forEach(e => {
+        const dNum = parseInt(String(e.record_date || '').split('-')[2], 10);
+        if (dNum >= 1 && dNum <= lastDay) {
+          elecByDay[dNum] = (elecByDay[dNum] || 0) + (parseFloat(e.usage_value) || 0);
+        }
+      });
+      const actByDay = {};
+      periodActs.forEach(a => {
+        const dNum = parseInt(String(a.activity_date || '').split('-')[2], 10);
+        if (dNum >= 1 && dNum <= lastDay) {
+          actByDay[dNum] = (actByDay[dNum] || 0) + 1;
+        }
+      });
+
+      let peakDay = 0;
+      let peakKwh = 0;
+      for (let d = 1; d <= lastDay; d++) {
+        if ((elecByDay[d] || 0) > peakKwh) {
+          peakKwh = elecByDay[d];
+          peakDay = d;
+        }
+      }
+
+      const peakTitle = document.getElementById('dash-chart-peak-title');
+      const peakSummary = document.getElementById('dash-chart-peak-summary');
+      if (peakDay > 0) {
+        const dPad = String(peakDay).padStart(2, '0');
+        const kwhFmt = Math.round(peakKwh).toLocaleString('id-ID');
+        if (peakTitle) peakTitle.innerText = `Puncak ${dPad} ${shortM} • ${kwhFmt} kWh`;
+        if (peakSummary) peakSummary.innerText = `${dPad} ${shortM} • ${kwhFmt} kWh`;
+      } else {
+        if (peakTitle) peakTitle.innerText = `Belum ada data Listrik ${shortM}`;
+        if (peakSummary) peakSummary.innerText = `—`;
+      }
+
       if (xAxis) {
+        const pLbl = peakDay > 0 ? `${String(peakDay).padStart(2, '0')} ${shortM} (Peak)` : `16 ${shortM}`;
         xAxis.innerHTML = `
           <span>01 ${shortM}</span>
           <span>06 ${shortM}</span>
           <span>11 ${shortM}</span>
-          <span class="font-bold text-primary">16 ${shortM} (Peak)</span>
+          <span class="font-bold text-primary">${pLbl}</span>
           <span>21 ${shortM}</span>
           <span>26 ${shortM}</span>
           <span>${String(lastDay).padStart(2, '0')} ${shortM}</span>
         `;
       }
+
+      // Plot SVG paths (width 700, y range 18..145)
+      const maxElec = Math.max(peakKwh, 1);
+      const maxAct = Math.max(...Object.values(actByDay), 1);
+      const elecPts = [];
+      const actPts = [];
+      for (let d = 1; d <= lastDay; d++) {
+        const x = ((d - 1) / Math.max(lastDay - 1, 1)) * 700;
+        const valE = elecByDay[d] || 0;
+        const yE = peakKwh > 0 ? (145 - (valE / maxElec) * 120) : 145;
+        elecPts.push(`${x.toFixed(1)},${yE.toFixed(1)}`);
+
+        const valA = actByDay[d] || 0;
+        const yA = actTotal > 0 ? (148 - (valA / maxAct) * 110) : 148;
+        actPts.push(`${x.toFixed(1)},${yA.toFixed(1)}`);
+      }
+      const elecLineD = 'M ' + elecPts.join(' L ');
+      const elecAreaD = `${elecLineD} L 700,150 L 0,150 Z`;
+      const actLineD = 'M ' + actPts.join(' L ');
+      const actAreaD = `${actLineD} L 700,150 L 0,150 Z`;
+
+      const elElecLine = document.getElementById('dash-chart-elec-line');
+      const elElecArea = document.getElementById('dash-chart-elec-area');
+      const elTaskLine = document.getElementById('dash-chart-task-line');
+      const elTaskArea = document.getElementById('dash-chart-task-area');
+      if (elElecLine) elElecLine.setAttribute('d', elecLineD);
+      if (elElecArea) elElecArea.setAttribute('d', elecAreaD);
+      if (elTaskLine) elTaskLine.setAttribute('d', actLineD);
+      if (elTaskArea) elTaskArea.setAttribute('d', actAreaD);
+
+      const peakX = peakDay > 0 ? (((peakDay - 1) / Math.max(lastDay - 1, 1)) * 700) : 350;
+      const peakYE = peakKwh > 0 ? (145 - (peakKwh / maxElec) * 120) : 145;
+      const peakYA = actTotal > 0 ? (148 - ((actByDay[peakDay] || 0) / maxAct) * 110) : 148;
+      const dotE = document.getElementById('dash-chart-peak-dot-elec');
+      const dotT = document.getElementById('dash-chart-peak-dot-task');
+      const lineP = document.getElementById('dash-chart-peak-line');
+      if (dotE) { dotE.setAttribute('cx', peakX.toFixed(1)); dotE.setAttribute('cy', peakYE.toFixed(1)); }
+      if (dotT) { dotT.setAttribute('cx', peakX.toFixed(1)); dotT.setAttribute('cy', peakYA.toFixed(1)); }
+      if (lineP) { lineP.setAttribute('x1', peakX.toFixed(1)); lineP.setAttribute('x2', peakX.toFixed(1)); lineP.setAttribute('y1', peakYE.toFixed(1)); }
     };
 
     // ACTIVITY MODULE LOGIC
@@ -4407,10 +4565,83 @@
       filterEnergy();
     };
 
+    function normalizeEnergyRecord(e) {
+      if (!e) return e;
+      return {
+        ...e,
+        record_date: normalizeSheetDate(e.record_date),
+        usage_value: parseFloat(e.usage_value) || 0,
+        calculated_cost: parseFloat(e.calculated_cost) || 0
+      };
+    }
+
+    function sortEnergyNewestFirst(list) {
+      return [...(list || [])].sort((a, b) => {
+        const da = String(a.record_date || '');
+        const db = String(b.record_date || '');
+        if (db !== da) return db.localeCompare(da);
+        return String(b.energy_record_id || '').localeCompare(String(a.energy_record_id || ''));
+      });
+    }
+
+    function updateEnergyKPIs() {
+      const curPeriod = state.currentPeriod || getCurrentPeriodISO();
+      const periodRecs = (state.energy || []).filter(e => String(e.record_date || '').startsWith(curPeriod));
+
+      const sumCat = (cat) => {
+        const recs = periodRecs.filter(e => e.category === cat);
+        return {
+          count: recs.length,
+          usage: recs.reduce((s, e) => s + (parseFloat(e.usage_value) || 0), 0),
+          cost: recs.reduce((s, e) => s + (parseFloat(e.calculated_cost) || 0), 0)
+        };
+      };
+
+      const elec = sumCat('Listrik PLN');
+      const water = sumCat('Air PDAM');
+      const gas = sumCat('Gas LPG');
+      const fuel = sumCat('Fuel Genset');
+
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
+      setTxt('eng-kpi-elec-kwh', Math.round(elec.usage).toLocaleString('id-ID'));
+      setTxt('eng-kpi-elec-cost', `Rp ${Math.round(elec.cost).toLocaleString('id-ID')}`);
+      setTxt('eng-kpi-elec-count', `${elec.count} catatan bulan ini`);
+
+      setTxt('eng-kpi-water-m3', Math.round(water.usage).toLocaleString('id-ID'));
+      setTxt('eng-kpi-water-cost', `Rp ${Math.round(water.cost).toLocaleString('id-ID')}`);
+      setTxt('eng-kpi-water-count', `${water.count} catatan bulan ini`);
+
+      setTxt('eng-kpi-gas-kg', Math.round(gas.usage).toLocaleString('id-ID'));
+      setTxt('eng-kpi-gas-cost', `Rp ${Math.round(gas.cost).toLocaleString('id-ID')}`);
+      setTxt('eng-kpi-gas-count', `${gas.count} catatan bulan ini`);
+
+      setTxt('eng-kpi-fuel-liter', Math.round(fuel.usage).toLocaleString('id-ID'));
+      setTxt('eng-kpi-fuel-cost', `Rp ${Math.round(fuel.cost).toLocaleString('id-ID')}`);
+      setTxt('eng-kpi-fuel-count', `${fuel.count} catatan bulan ini`);
+
+      const banner = document.getElementById('energy-anomaly-banner');
+      if (banner) {
+        const anomalies = periodRecs.filter(e => e.validation_status === 'Anomali');
+        if (anomalies.length === 0) {
+          banner.classList.add('hidden');
+        } else {
+          banner.classList.remove('hidden');
+          const latest = anomalies[0];
+          setTxt('energy-anomaly-title', `Pemberitahuan Validasi Anomali: ${latest.category} (${anomalies.length} temuan)`);
+          const descEl = document.getElementById('energy-anomaly-desc');
+          if (descEl) {
+            descEl.innerHTML = `Pada tanggal <strong>${formatDateID(latest.record_date)}</strong> tercatat <strong>${Number(latest.usage_value).toLocaleString('id-ID')} ${latest.unit || ''}</strong> (${latest.notes || 'Perlu verifikasi pencatatan meter'}).`;
+          }
+        }
+      }
+    }
+
     window.filterEnergy = function() {
       const qInput = document.getElementById('eng-search');
       const q = (qInput ? qInput.value : '').toLowerCase();
-      state.filteredEnergy = state.energy.filter(e => {
+      const curPeriod = state.currentPeriod || getCurrentPeriodISO();
+      state.filteredEnergy = (state.energy || []).filter(e => {
+        if (!String(e.record_date || '').startsWith(curPeriod)) return false;
         if (state.energyCategory !== 'Semua Utilitas' && e.category !== state.energyCategory) return false;
         if (q) {
           const m = String(e.energy_record_id).toLowerCase().includes(q) ||
@@ -4425,9 +4656,15 @@
     };
 
     function renderEnergy() {
+      updateEnergyKPIs();
       const tbody = document.getElementById('energy-table-body');
       if (!tbody) return;
       tbody.innerHTML = '';
+
+      if (!state.filteredEnergy || state.filteredEnergy.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center py-6 text-outline">Belum ada catatan energi pada periode ${formatPeriodID(state.currentPeriod)}.</td></tr>`;
+        return;
+      }
 
       // Buat index sorted per kategori untuk cari "kemarin"
       const byCategory = {};
