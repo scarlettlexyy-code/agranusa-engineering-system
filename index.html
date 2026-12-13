@@ -118,6 +118,13 @@
           <span class="material-symbols-outlined text-[20px]">inventory_2</span>
           <span>Asset Management</span>
         </button>
+        <button onclick="navigateTo('preventive-maintenance')" data-path="preventive-maintenance" class="nav-item text-on-primary/85 hover:bg-primary/80 hover:text-white flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl transition-all text-left w-full">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]">event_repeat</span>
+            <span>Preventive Maint.</span>
+          </span>
+          <span id="sidebar-pm-badge" class="hidden px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-container text-[10.5px] font-bold">0</span>
+        </button>
 
         <div class="text-[10.5px] uppercase tracking-wider text-on-primary-container/80 px-3 pt-4 pb-1 font-semibold">Reporting & Insights</div>
         <button onclick="navigateTo('report-generator')" data-path="report-generator" class="nav-item text-on-primary/85 hover:bg-primary/80 hover:text-white flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-left w-full">
@@ -221,6 +228,22 @@
               <span>Export PDF</span>
             </button>
           </div>
+        </div>
+
+        <!-- 2-Week Preventive Maintenance Notification Banner -->
+        <div id="dash-pm-alert-banner" class="hidden bg-tertiary-fixed/40 border-l-4 border-on-tertiary-container rounded-r-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-container shrink-0 mt-0.5">
+              <span class="material-symbols-outlined text-[20px]">notifications_active</span>
+            </div>
+            <div>
+              <div class="text-[13.5px] font-bold text-on-surface" id="dash-pm-alert-title">Pengingat Jadwal Preventive Maintenance (H-14)</div>
+              <p class="text-[12px] text-on-surface-variant mt-0.5" id="dash-pm-alert-desc">—</p>
+            </div>
+          </div>
+          <button onclick="navigateTo('preventive-maintenance')" class="px-3.5 py-2 rounded-xl bg-primary text-white hover:bg-primary-container text-[12px] font-bold shrink-0 self-start md:self-center transition-all">
+            Lihat Jadwal PM →
+          </button>
         </div>
 
         <!-- 4 Top KPI Cards -->
@@ -1895,6 +1918,143 @@
       </section>
 
       <!-- ========================================== -->
+      <!-- VIEW 5B: PREVENTIVE MAINTENANCE SCHEDULE -->
+      <!-- ========================================== -->
+      <section id="view-preventive-maintenance" class="view-panel hidden flex flex-col gap-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h1 class="text-[26px] font-bold text-primary tracking-tight">Jadwal Preventive Maintenance</h1>
+              <span class="px-2.5 py-0.5 rounded-full bg-secondary-container/50 text-on-secondary-container text-[11px] font-semibold">Pengingat Otomatis H-14</span>
+            </div>
+            <p class="text-[13px] text-outline mt-0.5">Monitoring jadwal perawatan berkala bulan ini & pemberitahuan 2 minggu sebelum jadwal.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="exportPmCsv()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-surface-container hover:bg-surface-container-low text-on-surface text-[13px] font-semibold shadow-sm transition-all">
+              <span class="material-symbols-outlined text-[18px] text-primary">download</span>
+              <span>Export CSV</span>
+            </button>
+            <button onclick="openModal('modal-pm')" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white hover:bg-primary-container text-[13px] font-semibold shadow-sm transition-all">
+              <span class="material-symbols-outlined text-[18px] text-secondary-fixed">add_circle</span>
+              <span>+ Tambah Jadwal PM</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2-Week Alert Box -->
+        <div id="pm-alert-banner" class="hidden bg-tertiary-fixed/35 border-l-4 border-on-tertiary-container rounded-r-2xl p-4 flex flex-col gap-2 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-[13.5px] font-bold text-on-surface">
+              <span class="material-symbols-outlined text-[20px] text-on-tertiary-container">notifications_active</span>
+              <span id="pm-alert-title">Pengingat Jadwal Preventive Maintenance (≤ 14 Hari)</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-on-tertiary-container text-white text-[10.5px] font-bold" id="pm-alert-count-badge">0 Jadwal</span>
+          </div>
+          <div id="pm-alert-list" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[12px]"></div>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="p-5 rounded-2xl bg-white border border-surface-container shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[11.5px] uppercase tracking-wider text-outline font-semibold">Jadwal Bulan Ini</span>
+              <div class="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-[20px]">calendar_month</span>
+              </div>
+            </div>
+            <div class="my-3 text-[28px] font-bold text-on-surface" id="pm-kpi-month">0</div>
+            <div class="pt-2 border-t border-surface-container text-[11px] text-outline" id="pm-kpi-month-label">Periode Aktif</div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white border border-surface-container shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[11.5px] uppercase tracking-wider text-outline font-semibold">Pengingat ≤ 14 Hari</span>
+              <div class="w-9 h-9 rounded-xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-container">
+                <span class="material-symbols-outlined text-[20px]">notifications_active</span>
+              </div>
+            </div>
+            <div class="my-3 text-[28px] font-bold text-on-tertiary-container" id="pm-kpi-upcoming">0</div>
+            <div class="pt-2 border-t border-surface-container text-[11px] text-outline">Jatuh tempo 2 minggu ke depan</div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white border border-surface-container shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[11.5px] uppercase tracking-wider text-outline font-semibold">Terlambat (Overdue)</span>
+              <div class="w-9 h-9 rounded-xl bg-error-container/60 flex items-center justify-center text-error">
+                <span class="material-symbols-outlined text-[20px]">warning</span>
+              </div>
+            </div>
+            <div class="my-3 text-[28px] font-bold text-error" id="pm-kpi-overdue">0</div>
+            <div class="pt-2 border-t border-surface-container text-[11px] text-outline">Melewati tanggal jadwal</div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white border border-surface-container shadow-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[11.5px] uppercase tracking-wider text-outline font-semibold">Selesai Bulan Ini</span>
+              <div class="w-9 h-9 rounded-xl bg-secondary-container/50 flex items-center justify-center text-secondary">
+                <span class="material-symbols-outlined text-[20px]">task_alt</span>
+              </div>
+            </div>
+            <div class="my-3 text-[28px] font-bold text-secondary" id="pm-kpi-done">0</div>
+            <div class="pt-2 border-t border-surface-container text-[11px] text-outline">PM terlaksana bulan ini</div>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="bg-white rounded-2xl p-4 border border-surface-container shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3 flex-1">
+            <div class="relative min-w-[220px]">
+              <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[18px]">search</span>
+              <input id="pm-search" oninput="filterPm()" class="w-full pl-9 pr-3 py-2 bg-surface-container-low rounded-xl text-[12.5px] focus:outline-none focus:bg-white border border-transparent focus:border-secondary/40" placeholder="Cari jadwal PM, lokasi, asset, PIC..." type="text"/>
+            </div>
+            <select id="pm-filter-scope" onchange="filterPm()" class="px-3 py-2 bg-surface-container-low rounded-xl text-[12.5px] text-on-surface focus:outline-none border border-transparent font-semibold">
+              <option value="month">Jadwal Bulan Ini</option>
+              <option value="upcoming">Pengingat ≤ 14 Hari</option>
+              <option value="overdue">Terlambat (Overdue)</option>
+              <option value="all">Semua Jadwal</option>
+            </select>
+            <select id="pm-filter-cat" onchange="filterPm()" class="px-3 py-2 bg-surface-container-low rounded-xl text-[12.5px] text-on-surface focus:outline-none border border-transparent">
+              <option value="Semua Kategori">Semua Kategori</option>
+              <option value="Mechanical">Mechanical</option>
+              <option value="Electrical">Electrical</option>
+              <option value="Plumbing">Plumbing</option>
+              <option value="Civil">Civil</option>
+              <option value="IT">IT</option>
+            </select>
+            <select id="pm-filter-status" onchange="filterPm()" class="px-3 py-2 bg-surface-container-low rounded-xl text-[12.5px] text-on-surface focus:outline-none border border-transparent">
+              <option value="Semua Status">Semua Status</option>
+              <option value="Scheduled">Scheduled</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+          <span class="text-[12px] text-outline font-medium" id="pm-table-count">0 jadwal</span>
+        </div>
+
+        <!-- Table -->
+        <div class="bg-white rounded-2xl border border-surface-container shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-[12.5px] border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low/70 border-b border-surface-container text-outline text-[11px] uppercase tracking-wider font-bold">
+                  <th class="py-3 px-4">ID PM</th>
+                  <th class="py-3 px-4">Jadwal & Pengingat</th>
+                  <th class="py-3 px-4">Nama Preventive Maintenance</th>
+                  <th class="py-3 px-4">Kategori</th>
+                  <th class="py-3 px-4">Lokasi / Asset</th>
+                  <th class="py-3 px-4">Frekuensi</th>
+                  <th class="py-3 px-4">PIC Teknisi</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="pm-table-body" class="divide-y divide-surface-container"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
       <!-- VIEW 6: REPORT GENERATOR & PDF EXPORT -->
       <!-- ========================================== -->
       <section id="view-report-generator" class="view-panel hidden flex flex-col gap-6">
@@ -2911,6 +3071,81 @@
     </div>
   </div>
 
+  <!-- Modal: Tambah Jadwal Preventive Maintenance -->
+  <div id="modal-pm" class="modal-backdrop fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-surface-container overflow-hidden">
+      <div class="p-5 border-b border-surface-container flex items-center justify-between bg-surface-container-low/50">
+        <h3 class="text-[16px] font-bold text-primary flex items-center gap-2">
+          <span class="material-symbols-outlined text-secondary">event_repeat</span> + Tambah Jadwal Preventive Maintenance
+        </h3>
+        <button onclick="closeModal('modal-pm')" class="text-outline hover:text-on-surface">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <form onsubmit="submitPmSchedule(event)" class="p-5 flex flex-col gap-3.5 text-[13px] max-h-[82vh] overflow-y-auto">
+        <div>
+          <label class="block text-outline font-semibold mb-1">Nama Pekerjaan Preventive Maintenance *</label>
+          <input id="form-pm-name" type="text" required placeholder="Contoh: Service & Cuci Filter AC Villa / Uji Beban Genset" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-outline font-semibold mb-1">Kategori *</label>
+            <select id="form-pm-cat" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
+              <option value="Mechanical">Mechanical</option>
+              <option value="Electrical">Electrical</option>
+              <option value="Plumbing">Plumbing</option>
+              <option value="Civil">Civil</option>
+              <option value="IT">IT</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-outline font-semibold mb-1">Frekuensi *</label>
+            <select id="form-pm-freq" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
+              <option value="Bulanan">Bulanan</option>
+              <option value="Mingguan">Mingguan</option>
+              <option value="3 Bulanan">3 Bulanan</option>
+              <option value="6 Bulanan">6 Bulanan</option>
+              <option value="Tahunan">Tahunan</option>
+              <option value="Sekali">Sekali</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-outline font-semibold mb-1">Lokasi / Area *</label>
+            <input id="form-pm-location" type="text" required placeholder="Contoh: Villa 01-12 / Genset House" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+          <div>
+            <label class="block text-outline font-semibold mb-1">Tanggal Jadwal PM *</label>
+            <input id="form-pm-date" type="date" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-outline font-semibold mb-1">Asset Terkait (Opsional)</label>
+            <select id="form-pm-asset" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
+              <option value="-">-- Umum / Tanpa Asset Spesifik --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-outline font-semibold mb-1">PIC Teknisi</label>
+            <select id="form-pm-pic" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
+              <option value="Belum Ditugaskan">Belum Ditugaskan</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-outline font-semibold mb-1">Catatan / Checklist Pengecekan (Opsional)</label>
+          <textarea id="form-pm-notes" rows="2" placeholder="Contoh: Cek tekanan freon, bersihkan evaporator, cek drainase..." class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"></textarea>
+        </div>
+        <div class="pt-3 border-t border-surface-container flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-pm')" class="px-4 py-2 rounded-xl text-outline hover:bg-surface-container-low">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white hover:bg-primary-container font-semibold">Simpan Jadwal PM</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-primary text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-[13px] border border-secondary/30 transition-all">
     <span class="material-symbols-outlined text-secondary-fixed text-[20px]" id="toast-icon">check_circle</span>
@@ -3024,7 +3259,7 @@
       const actPeriodLbl = document.getElementById('act-period-label');
       if (actPeriodLbl) actPeriodLbl.innerText = formatPeriodID(curPeriod);
 
-      ['form-wo-date', 'form-act-date', 'usage-date', 'form-opex-date', 'meter-date', 'form-repair-reported-date', 'form-repair-date', 'weekly-start', 'weekly-end'].forEach(id => {
+      ['form-wo-date', 'form-act-date', 'form-pm-date', 'usage-date', 'form-opex-date', 'meter-date', 'form-repair-reported-date', 'form-repair-date', 'weekly-start', 'weekly-end'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = todayISO;
       });
@@ -3111,7 +3346,7 @@
     };
 
     window.ApiClient = {
-      async call(action, payload = {}) {
+      async call(action, payload = {}, opts = {}) {
         if (window.location.protocol.startsWith('http')) {
           try {
             const res = await fetch(API_ENDPOINT, {
@@ -3125,7 +3360,7 @@
             }
             const errMsg = (data && (data.error || data.message)) || `HTTP ${res.status}`;
             console.error(`[ApiClient] GAS error pada '${action}':`, errMsg, data);
-            if (!window._gasErrorShown) {
+            if (!opts.silent && !window._gasErrorShown) {
               window._gasErrorShown = true;
               showToast(`Gagal sinkron ke Google Sheets (${errMsg}). Pastikan backend/Code.gs sudah di-deploy di Apps Script.`, true);
               setTimeout(() => { window._gasErrorShown = false; }, 6000);
@@ -3133,7 +3368,7 @@
             return { success: false, error: errMsg, raw: data };
           } catch (err) {
             console.error(`[ApiClient] Network error pada '${action}':`, err);
-            showToast(`Gagal terhubung ke server Google Sheets: ${err.message}`, true);
+            if (!opts.silent) showToast(`Gagal terhubung ke server Google Sheets: ${err.message}`, true);
             return { success: false, error: err.message };
           }
         }
@@ -3506,6 +3741,8 @@
       assetRepairs: [],
       filteredAssetRepairs: [],
       assetSubTab: 'list',
+      preventiveMaintenance: [],
+      filteredPm: [],
       employees: [],
       purchases: [],
       evaluations: []
@@ -3723,6 +3960,8 @@
       filterDailyOpex();
       renderDashboardLivePanels();
       renderStaffPerformance();
+      renderPmNotifications();
+      filterPm();
       loadAllData();
       showToast(`Periode diubah ke ${periodLabel}`);
     };
@@ -3773,6 +4012,22 @@
           woPicSelect.appendChild(opt);
         });
         woPicSelect.value = curVal || 'Belum Ditugaskan';
+      }
+
+      const pmPicSelect = document.getElementById('form-pm-pic');
+      if (pmPicSelect) {
+        const curVal = pmPicSelect.value;
+        pmPicSelect.innerHTML = '<option value="Belum Ditugaskan">Belum Ditugaskan</option>';
+        const list = (employees || [])
+          .map(e => e.employee_name || e.employee_id)
+          .filter(Boolean);
+        list.forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.innerText = name;
+          pmPicSelect.appendChild(opt);
+        });
+        pmPicSelect.value = curVal || 'Belum Ditugaskan';
       }
 
       // Sinkronkan juga dropdown teknisi di tabel input aktivitas harian
@@ -3958,6 +4213,14 @@
         filterAssetRepairs();
         recalcAssetRepairKPIs();
       }
+      if (bundle.preventiveMaintenance && bundle.preventiveMaintenance.data) {
+        state.preventiveMaintenance = bundle.preventiveMaintenance.data.map(normalizePmRecord);
+      } else {
+        loadPmFromLocalOrApi();
+      }
+      syncPmAssetSelect();
+      renderPmNotifications();
+      filterPm();
       if (bundle.evaluations) {
         state.evaluations = bundle.evaluations;
         renderEvaluations(bundle.evaluations);
@@ -4242,6 +4505,386 @@
       if (dotE) { dotE.setAttribute('cx', peakX.toFixed(1)); dotE.setAttribute('cy', peakYE.toFixed(1)); }
       if (dotT) { dotT.setAttribute('cx', peakX.toFixed(1)); dotT.setAttribute('cy', peakYA.toFixed(1)); }
       if (lineP) { lineP.setAttribute('x1', peakX.toFixed(1)); lineP.setAttribute('x2', peakX.toFixed(1)); lineP.setAttribute('y1', peakYE.toFixed(1)); }
+    };
+
+    // ========================================================
+    // PREVENTIVE MAINTENANCE MODULE (H-14 / 2-WEEK ALERT)
+    // ========================================================
+    function normalizePmRecord(p) {
+      if (!p) return p;
+      return {
+        ...p,
+        scheduled_date: normalizeSheetDate(p.scheduled_date),
+        last_done_date: normalizeSheetDate(p.last_done_date),
+        status: p.status || 'Scheduled',
+        frequency: p.frequency || 'Bulanan',
+        pic_technician: p.pic_technician || 'Belum Ditugaskan'
+      };
+    }
+
+    function getPmDaysDiff(dateStr) {
+      if (!dateStr) return 9999;
+      const today = getTodayISO();
+      const d1 = new Date(today + 'T00:00:00');
+      const d2 = new Date(String(dateStr).substring(0, 10) + 'T00:00:00');
+      if (isNaN(d2.getTime())) return 9999;
+      return Math.round((d2.getTime() - d1.getTime()) / (1000 * 60 * 60 * 24));
+    }
+
+    function addFrequencyToDate(dateStr, freq) {
+      const d = new Date((dateStr || getTodayISO()) + 'T00:00:00');
+      if (isNaN(d.getTime())) return getTodayISO();
+      if (freq === 'Mingguan') d.setDate(d.getDate() + 7);
+      else if (freq === 'Bulanan') d.setMonth(d.getMonth() + 1);
+      else if (freq === '3 Bulanan') d.setMonth(d.getMonth() + 3);
+      else if (freq === '6 Bulanan') d.setMonth(d.getMonth() + 6);
+      else if (freq === 'Tahunan') d.setFullYear(d.getFullYear() + 1);
+      else return '';
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function savePmLocalBackup(list) {
+      try {
+        localStorage.setItem('agranusa_pm_local', JSON.stringify(list || []));
+      } catch (e) {}
+    }
+
+    async function loadPmFromLocalOrApi() {
+      try {
+        const res = await ApiClient.call('pm.list', {}, { silent: true });
+        if (res && res.success && Array.isArray(res.data)) {
+          state.preventiveMaintenance = res.data.map(normalizePmRecord);
+          savePmLocalBackup(state.preventiveMaintenance);
+          renderPmNotifications();
+          filterPm();
+          return;
+        }
+      } catch (e) {}
+      try {
+        const saved = JSON.parse(localStorage.getItem('agranusa_pm_local') || '[]');
+        state.preventiveMaintenance = saved.map(normalizePmRecord);
+      } catch (e) {
+        state.preventiveMaintenance = [];
+      }
+      renderPmNotifications();
+      filterPm();
+    }
+
+    function syncPmAssetSelect() {
+      const sel = document.getElementById('form-pm-asset');
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = '<option value="-">-- Umum / Tanpa Asset Spesifik --</option>';
+      (state.assets || []).forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a.asset_name || a.asset_id;
+        opt.innerText = `${a.asset_name} (${a.location_id || '-'})`;
+        sel.appendChild(opt);
+      });
+      if (cur) sel.value = cur;
+    }
+
+    window.renderPmNotifications = function() {
+      const all = state.preventiveMaintenance || [];
+      const alerts = all.filter(p => {
+        if (p.status === 'Completed') return false;
+        const diff = getPmDaysDiff(p.scheduled_date);
+        return diff <= 14;
+      }).sort((a, b) => String(a.scheduled_date || '').localeCompare(String(b.scheduled_date || '')));
+
+      // Sidebar badge
+      const sbBadge = document.getElementById('sidebar-pm-badge');
+      if (sbBadge) {
+        if (alerts.length > 0) {
+          sbBadge.innerText = alerts.length;
+          sbBadge.classList.remove('hidden');
+        } else {
+          sbBadge.classList.add('hidden');
+        }
+      }
+
+      // Main Dashboard 2-week alert banner
+      const dashBanner = document.getElementById('dash-pm-alert-banner');
+      if (dashBanner) {
+        if (alerts.length === 0) {
+          dashBanner.classList.add('hidden');
+        } else {
+          dashBanner.classList.remove('hidden');
+          const overdueCount = alerts.filter(p => getPmDaysDiff(p.scheduled_date) < 0).length;
+          const soonCount = alerts.length - overdueCount;
+          const titleEl = document.getElementById('dash-pm-alert-title');
+          const descEl = document.getElementById('dash-pm-alert-desc');
+          if (titleEl) {
+            titleEl.innerText = `Pemberitahuan Preventive Maintenance (≤ 14 Hari): ${alerts.length} Jadwal Perlu Perhatian`;
+          }
+          if (descEl) {
+            const preview = alerts.slice(0, 3).map(p => {
+              const d = getPmDaysDiff(p.scheduled_date);
+              const tag = d < 0 ? `Terlambat ${Math.abs(d)} hr` : (d === 0 ? 'Hari Ini' : `H-${d}`);
+              return `<strong>${p.pm_name}</strong> (${p.location_id} • ${formatDateID(p.scheduled_date)} • <span class="text-error font-bold">${tag}</span>)`;
+            }).join(' | ');
+            descEl.innerHTML = preview + (alerts.length > 3 ? ` & +${alerts.length - 3} jadwal lainnya` : '') +
+              (overdueCount > 0 ? ` • <span class="text-error font-semibold">${overdueCount} Terlambat</span>` : '') +
+              (soonCount > 0 ? ` • <span class="text-on-tertiary-container font-semibold">${soonCount} dalam 2 minggu ke depan</span>` : '');
+          }
+        }
+      }
+
+      // PM View 2-week alert box
+      const pmBanner = document.getElementById('pm-alert-banner');
+      const pmList = document.getElementById('pm-alert-list');
+      const pmCountBadge = document.getElementById('pm-alert-count-badge');
+      if (pmBanner && pmList) {
+        if (alerts.length === 0) {
+          pmBanner.classList.add('hidden');
+        } else {
+          pmBanner.classList.remove('hidden');
+          if (pmCountBadge) pmCountBadge.innerText = `${alerts.length} Jadwal`;
+          pmList.innerHTML = alerts.map(p => {
+            const d = getPmDaysDiff(p.scheduled_date);
+            const tag = d < 0 ? `Terlambat ${Math.abs(d)} hari` : (d === 0 ? 'Jatuh Tempo Hari Ini!' : `H-${d} (${d} hari lagi)`);
+            const badgeCls = d < 0 ? 'bg-error text-white' : 'bg-on-tertiary-container text-white';
+            return `
+              <div class="p-2.5 rounded-xl bg-white/90 border border-tertiary-fixed flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-on-surface">${p.pm_name}</div>
+                  <div class="text-[11px] text-outline">${p.location_id} • ${formatDateID(p.scheduled_date)} • PIC: ${p.pic_technician}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold shrink-0 ${badgeCls}">${tag}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    };
+
+    window.filterPm = function() {
+      const q = (document.getElementById('pm-search')?.value || '').toLowerCase();
+      const scope = document.getElementById('pm-filter-scope')?.value || 'month';
+      const cat = document.getElementById('pm-filter-cat')?.value || 'Semua Kategori';
+      const st = document.getElementById('pm-filter-status')?.value || 'Semua Status';
+      const curPeriod = state.currentPeriod || getCurrentPeriodISO();
+
+      const all = state.preventiveMaintenance || [];
+      state.filteredPm = all.filter(p => {
+        const diff = getPmDaysDiff(p.scheduled_date);
+        if (scope === 'month' && !String(p.scheduled_date || '').startsWith(curPeriod)) return false;
+        if (scope === 'upcoming' && (p.status === 'Completed' || diff < 0 || diff > 14)) return false;
+        if (scope === 'overdue' && (p.status === 'Completed' || diff >= 0)) return false;
+        if (cat !== 'Semua Kategori' && p.category !== cat) return false;
+        if (st !== 'Semua Status' && p.status !== st) return false;
+        if (q) {
+          const m = String(p.pm_id || '').toLowerCase().includes(q) ||
+                    String(p.pm_name || '').toLowerCase().includes(q) ||
+                    String(p.location_id || '').toLowerCase().includes(q) ||
+                    String(p.asset_name || '').toLowerCase().includes(q) ||
+                    String(p.pic_technician || '').toLowerCase().includes(q);
+          if (!m) return false;
+        }
+        return true;
+      }).sort((a, b) => String(a.scheduled_date || '').localeCompare(String(b.scheduled_date || '')));
+
+      renderPm();
+    };
+
+    function renderPm() {
+      const all = state.preventiveMaintenance || [];
+      const curPeriod = state.currentPeriod || getCurrentPeriodISO();
+      const monthList = all.filter(p => String(p.scheduled_date || '').startsWith(curPeriod));
+      const upcomingCount = all.filter(p => p.status !== 'Completed' && getPmDaysDiff(p.scheduled_date) >= 0 && getPmDaysDiff(p.scheduled_date) <= 14).length;
+      const overdueCount = all.filter(p => p.status !== 'Completed' && getPmDaysDiff(p.scheduled_date) < 0).length;
+      const doneMonthCount = monthList.filter(p => p.status === 'Completed').length;
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+      setTxt('pm-kpi-month', monthList.length);
+      setTxt('pm-kpi-month-label', `Periode ${formatPeriodID(curPeriod)}`);
+      setTxt('pm-kpi-upcoming', upcomingCount);
+      setTxt('pm-kpi-overdue', overdueCount);
+      setTxt('pm-kpi-done', doneMonthCount);
+
+      const list = state.filteredPm || [];
+      setTxt('pm-table-count', `${list.length} jadwal ditampilkan`);
+
+      const tbody = document.getElementById('pm-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-6 text-outline">Belum ada jadwal Preventive Maintenance pada filter ini. Klik <strong>+ Tambah Jadwal PM</strong> untuk membuat jadwal.</td></tr>`;
+        return;
+      }
+
+      list.forEach(p => {
+        const diff = getPmDaysDiff(p.scheduled_date);
+        let reminderBadge = '';
+        if (p.status === 'Completed') {
+          reminderBadge = `<span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-secondary-container text-on-secondary-container">Selesai</span>`;
+        } else if (diff < 0) {
+          reminderBadge = `<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-error-container text-error">Terlambat ${Math.abs(diff)} hr</span>`;
+        } else if (diff === 0) {
+          reminderBadge = `<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-error text-white animate-pulse">Hari Ini!</span>`;
+        } else if (diff <= 14) {
+          reminderBadge = `<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-tertiary-fixed text-on-tertiary-container">Pengingat H-${diff}</span>`;
+        } else {
+          reminderBadge = `<span class="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-surface-container text-outline">H-${diff}</span>`;
+        }
+
+        let statusBadge = '';
+        if (p.status === 'Completed') {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-secondary-container text-on-secondary-container">● Completed</span>`;
+        } else if (p.status === 'In Progress') {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-surface-container-high text-primary">● In Progress</span>`;
+        } else {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-tertiary-fixed/50 text-on-tertiary-container">● Scheduled</span>`;
+        }
+
+        const isRecurring = p.frequency && p.frequency !== 'Sekali';
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-surface-container-low/40 transition-colors';
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-mono font-bold text-primary">${p.pm_id}</td>
+          <td class="py-3 px-4">
+            <div class="font-bold text-on-surface">${formatDateID(p.scheduled_date)}</div>
+            <div class="mt-0.5">${reminderBadge}</div>
+          </td>
+          <td class="py-3 px-4 max-w-xs">
+            <div class="font-bold text-on-surface">${p.pm_name}</div>
+            <div class="text-[11px] text-outline truncate">${p.notes || '-'}</div>
+          </td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[11px] font-bold bg-primary/10 text-primary uppercase">${p.category}</span></td>
+          <td class="py-3 px-4">
+            <div class="font-medium text-on-surface">${p.location_id}</div>
+            ${p.asset_name && p.asset_name !== '-' ? `<div class="text-[11px] text-outline">Asset: ${p.asset_name}</div>` : ''}
+          </td>
+          <td class="py-3 px-4 font-medium">${p.frequency}</td>
+          <td class="py-3 px-4 font-medium">● ${p.pic_technician}</td>
+          <td class="py-3 px-4">${statusBadge}</td>
+          <td class="py-3 px-4 text-center">
+            ${p.status !== 'Completed' ? `
+              <button onclick="completePmSchedule('${p.pm_id}', ${isRecurring})" class="px-2.5 py-1 rounded-lg bg-secondary text-white hover:bg-secondary/90 text-[11px] font-semibold">
+                ${isRecurring ? 'Selesai & Jadwal Lagi' : 'Tandai Selesai'}
+              </button>
+            ` : `<span class="text-[11px] text-outline">Selesai ${p.last_done_date ? formatDateID(p.last_done_date) : ''}</span>`}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.completePmSchedule = async function(pmId, createNext = false) {
+      const item = (state.preventiveMaintenance || []).find(p => p.pm_id === pmId);
+      if (!item) return;
+      const today = getTodayISO();
+      showToast(`Menyelesaikan jadwal ${pmId}...`);
+
+      const res = await ApiClient.call('pm.update', {
+        pm_id: pmId,
+        status: 'Completed',
+        last_done_date: today,
+        scheduled_date: item.scheduled_date,
+        pic_technician: item.pic_technician,
+        notes: item.notes
+      }, { silent: true });
+
+      item.status = 'Completed';
+      item.last_done_date = today;
+
+      if (createNext && item.frequency && item.frequency !== 'Sekali') {
+        const nextDate = addFrequencyToDate(item.scheduled_date || today, item.frequency);
+        if (nextDate) {
+          const nextRes = await ApiClient.call('pm.create', {
+            pm_name: item.pm_name,
+            category: item.category,
+            location_id: item.location_id,
+            asset_name: item.asset_name,
+            frequency: item.frequency,
+            scheduled_date: nextDate,
+            last_done_date: today,
+            pic_technician: item.pic_technician,
+            status: 'Scheduled',
+            notes: item.notes
+          });
+          if (nextRes && nextRes.success && nextRes.data) {
+            state.preventiveMaintenance.push(normalizePmRecord(nextRes.data));
+          } else {
+            const pCode = nextDate.substring(0, 7).replace('-', '');
+            state.preventiveMaintenance.push(normalizePmRecord({
+              ...item,
+              pm_id: `PM-${pCode}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
+              scheduled_date: nextDate,
+              last_done_date: today,
+              status: 'Scheduled'
+            }));
+          }
+        }
+      }
+
+      savePmLocalBackup(state.preventiveMaintenance);
+      renderPmNotifications();
+      filterPm();
+      if (res && res.success) {
+        showToast(`Jadwal PM ${pmId} selesai${createNext ? ' & jadwal berikutnya otomatis dibuat' : ''}!`);
+        loadAllData();
+      } else {
+        showToast(`PM ${pmId} diselesaikan (tersimpan lokal). Deploy Code.gs terbaru untuk sinkron ke Google Sheet.`);
+      }
+    };
+
+    window.submitPmSchedule = async function(e) {
+      e.preventDefault();
+      const scheduledDate = document.getElementById('form-pm-date').value || getTodayISO();
+      const payload = {
+        pm_name: document.getElementById('form-pm-name').value.trim(),
+        category: document.getElementById('form-pm-cat').value,
+        location_id: document.getElementById('form-pm-location').value.trim(),
+        asset_name: document.getElementById('form-pm-asset')?.value || '-',
+        frequency: document.getElementById('form-pm-freq').value,
+        scheduled_date: scheduledDate,
+        pic_technician: document.getElementById('form-pm-pic').value || 'Belum Ditugaskan',
+        status: 'Scheduled',
+        notes: document.getElementById('form-pm-notes').value.trim()
+      };
+
+      showToast('Menyimpan jadwal Preventive Maintenance...');
+      const res = await ApiClient.call('pm.create', payload, { silent: true });
+
+      if (res && res.success && res.data) {
+        state.preventiveMaintenance.push(normalizePmRecord(res.data));
+        savePmLocalBackup(state.preventiveMaintenance);
+        closeModal('modal-pm');
+        e.target.reset();
+        document.getElementById('form-pm-date').value = getTodayISO();
+        renderPmNotifications();
+        filterPm();
+        showToast(res.message || 'Jadwal PM berhasil disimpan ke Google Sheets!');
+        loadAllData();
+      } else {
+        // Fallback lokal agar user tetap bisa memakai fitur sembari deploy Code.gs terbaru
+        const pCode = scheduledDate.substring(0, 7).replace('-', '');
+        const localPm = normalizePmRecord({
+          pm_id: `PM-${pCode}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
+          ...payload
+        });
+        state.preventiveMaintenance.push(localPm);
+        savePmLocalBackup(state.preventiveMaintenance);
+        closeModal('modal-pm');
+        e.target.reset();
+        document.getElementById('form-pm-date').value = getTodayISO();
+        renderPmNotifications();
+        filterPm();
+        showToast('Jadwal PM disimpan di browser. Deploy ulang backend/Code.gs agar tersinkron ke Google Sheet.');
+      }
+    };
+
+    window.exportPmCsv = function() {
+      let csv = 'PM ID,Tanggal Jadwal,Nama Pekerjaan,Kategori,Lokasi,Asset,Frekuensi,PIC Teknisi,Status,Catatan\n';
+      (state.filteredPm || state.preventiveMaintenance || []).forEach(p => {
+        csv += `"${p.pm_id}","${p.scheduled_date}","${p.pm_name}","${p.category}","${p.location_id}","${p.asset_name || '-'}","${p.frequency}","${p.pic_technician}","${p.status}","${p.notes || ''}"\n`;
+      });
+      downloadCsv(csv, `Preventive_Maintenance_${state.currentPeriod}.csv`);
     };
 
     // ACTIVITY MODULE LOGIC

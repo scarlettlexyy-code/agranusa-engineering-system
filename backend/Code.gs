@@ -21,6 +21,7 @@ const ALL_SCHEMAS = {
   PURCHASE_SUMMARY: ['purchase_summary_id', 'reporting_period', 'total_amount', 'description', 'notes', 'created_at', 'updated_at'],
   ASSETS: ['asset_id', 'asset_name', 'category', 'model', 'serial_number', 'location_id', 'purchase_date', 'purchase_cost', 'useful_life_years', 'status', 'notes', 'created_at', 'updated_at'],
   ASSET_REPAIRS: ['repair_id', 'asset_id', 'asset_name', 'location_id', 'damage_description', 'reported_date', 'repaired_date', 'repaired_by_type', 'repaired_by_name', 'repair_cost', 'status', 'notes', 'created_at'],
+  PREVENTIVE_MAINTENANCE: ['pm_id', 'pm_name', 'category', 'location_id', 'asset_name', 'frequency', 'scheduled_date', 'last_done_date', 'pic_technician', 'status', 'notes', 'created_at', 'updated_at'],
   MONTHLY_REPORTS: ['report_id', 'reporting_period', 'report_status', 'generated_at', 'generated_by', 'pdf_file_reference', 'data_version'],
   EVALUATION_RESULTS: ['evaluation_id', 'reporting_period', 'evaluation_category', 'title', 'finding', 'actual_value', 'comparison_value', 'severity', 'recommendation', 'generated_at'],
   AUDIT_LOG: ['audit_id', 'user_id', 'action', 'entity_type', 'entity_id', 'previous_value', 'new_value', 'timestamp']
@@ -81,7 +82,7 @@ function ensureTab(tabName) {
 }
 
 function ensureAllNewTabs() {
-  ['ENERGY_LISTRIK', 'ENERGY_AIR', 'ENERGY_FUEL', 'ENERGY_GAS', 'WORK_ORDERS', 'OPEX_DAILY', 'ASSETS', 'ASSET_REPAIRS'].forEach(t => ensureTab(t));
+  ['ENERGY_LISTRIK', 'ENERGY_AIR', 'ENERGY_FUEL', 'ENERGY_GAS', 'WORK_ORDERS', 'OPEX_DAILY', 'ASSETS', 'ASSET_REPAIRS', 'PREVENTIVE_MAINTENANCE'].forEach(t => ensureTab(t));
 }
 
 function getTableData(tabName) {
@@ -324,6 +325,7 @@ function dispatchAction(action, payload) {
         workOrders: { kpis: { total: woTotal, open: woOpen, inProgress: woProg, completed: woComp, pending: woPend, byDept: woByDept }, data: workOrders },
         assets: { data: getTableData('ASSETS') },
         assetRepairs: { data: getTableData('ASSET_REPAIRS') },
+        preventiveMaintenance: { data: getTableData('PREVENTIVE_MAINTENANCE') },
         opexDaily: {
           kpis: {
             totalAmount: opexTotal,
@@ -605,6 +607,53 @@ function dispatchAction(action, payload) {
         updated_at: now
       });
       return { success: true, message: `Work Order ${woId} berhasil diperbarui.` };
+    }
+
+    // ==========================================
+    // 3B. PREVENTIVE MAINTENANCE SCHEDULE MODULE
+    // ==========================================
+    case 'pm.list': {
+      const data = getTableData('PREVENTIVE_MAINTENANCE');
+      return {
+        success: true,
+        data: data.sort((a, b) => String(a.scheduled_date || '').localeCompare(String(b.scheduled_date || '')))
+      };
+    }
+
+    case 'pm.create': {
+      const p = (payload.scheduled_date || period).substring(0, 7).replace('-', '');
+      const pmId = 'PM-' + p + '-' + Utilities.getUuid().substring(0, 4).toUpperCase();
+      const newPm = {
+        pm_id: pmId,
+        pm_name: payload.pm_name || 'Preventive Maintenance Baru',
+        category: payload.category || 'Mechanical',
+        location_id: payload.location_id || 'Villa Area',
+        asset_name: payload.asset_name || '-',
+        frequency: payload.frequency || 'Bulanan',
+        scheduled_date: payload.scheduled_date || Utilities.formatDate(new Date(), 'Asia/Makassar', 'yyyy-MM-dd'),
+        last_done_date: payload.last_done_date || '',
+        pic_technician: payload.pic_technician || 'Belum Ditugaskan',
+        status: payload.status || 'Scheduled',
+        notes: payload.notes || '',
+        created_at: now,
+        updated_at: now
+      };
+      appendTableRow('PREVENTIVE_MAINTENANCE', newPm);
+      return { success: true, message: `Jadwal PM ${pmId} berhasil disimpan!`, data: newPm };
+    }
+
+    case 'pm.update': {
+      const pmId = payload.pm_id;
+      if (!pmId) throw new Error("ID Preventive Maintenance diperlukan.");
+      updateTableRow('PREVENTIVE_MAINTENANCE', 'pm_id', pmId, {
+        status: payload.status,
+        scheduled_date: payload.scheduled_date,
+        last_done_date: payload.last_done_date,
+        pic_technician: payload.pic_technician,
+        notes: payload.notes,
+        updated_at: now
+      });
+      return { success: true, message: `Jadwal PM ${pmId} berhasil diperbarui.` };
     }
 
     // ==========================================
