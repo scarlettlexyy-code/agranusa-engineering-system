@@ -3461,29 +3461,54 @@
     window.ApiClient = {
       async call(action, payload = {}, opts = {}) {
         if (window.location.protocol.startsWith('http')) {
+          let lastErr = '';
+          // 1. Coba lewat proxy Vercel (/api/gas)
           try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 14000);
             const res = await fetch(API_ENDPOINT, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action, payload })
+              body: JSON.stringify({ action, payload }),
+              signal: ctrl.signal
             });
+            clearTimeout(timer);
             const data = await res.json().catch(() => ({}));
             if (res.ok && data && data.success) {
               return data;
             }
-            const errMsg = (data && (data.error || data.message)) || `HTTP ${res.status}`;
-            console.error(`[ApiClient] GAS error pada '${action}':`, errMsg, data);
-            if (!opts.silent && !window._gasErrorShown) {
-              window._gasErrorShown = true;
-              showToast(`Gagal sinkron ke Google Sheets (${errMsg}). Pastikan backend/Code.gs sudah di-deploy di Apps Script.`, true);
-              setTimeout(() => { window._gasErrorShown = false; }, 6000);
-            }
-            return { success: false, error: errMsg, raw: data };
+            lastErr = (data && (data.error || data.message)) || `HTTP ${res.status}`;
           } catch (err) {
-            console.error(`[ApiClient] Network error pada '${action}':`, err);
-            if (!opts.silent) showToast(`Gagal terhubung ke server Google Sheets: ${err.message}`, true);
-            return { success: false, error: err.message };
+            lastErr = err.name === 'AbortError' ? 'Timeout /api/gas' : err.message;
+            console.warn(`[ApiClient] Proxy '${action}' gagal (${lastErr}), mencoba koneksi langsung ke GAS...`);
           }
+
+          // 2. Fallback langsung ke Google Apps Script (hindari timeout 10s Vercel)
+          if (window.GAS_ENDPOINT) {
+            try {
+              const directRes = await fetch(window.GAS_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action, payload }),
+                redirect: 'follow'
+              });
+              const directData = await directRes.json().catch(() => ({}));
+              if (directRes.ok && directData && directData.success) {
+                return directData;
+              }
+              lastErr = (directData && (directData.error || directData.message)) || `GAS HTTP ${directRes.status}`;
+            } catch (directErr) {
+              lastErr = directErr.message;
+            }
+          }
+
+          console.error(`[ApiClient] GAS error pada '${action}':`, lastErr);
+          if (!opts.silent && !window._gasErrorShown) {
+            window._gasErrorShown = true;
+            showToast(`Gagal sinkron ke Google Sheets (${lastErr}).`, true);
+            setTimeout(() => { window._gasErrorShown = false; }, 6000);
+          }
+          return { success: false, error: lastErr };
         }
         return this.mockFallback(action, payload);
       },
@@ -4176,11 +4201,15 @@
       }
 
       // 1. Try Consolidated High-Speed Batch Sync (1 single network roundtrip)
+      const dbStatus = document.getElementById('sidebar-db-status');
+      if (dbStatus) dbStatus.innerText = 'Menyinkronkan...';
       const bundle = await ApiClient.call('sync.all', { period: state.currentPeriod });
       if (bundle && bundle.success) {
         applySyncedBundle(bundle, true);
+        if (dbStatus) dbStatus.innerText = 'Sheets DB Live';
         return;
       }
+      if (dbStatus) dbStatus.innerText = 'Sinkron Parsial';
 
       // 2. Parallel Fallback (Promise.all) if backend still running previous version
       const [meRes, masterRes, dashRes, actRes, prjRes, engRes, woRes, opexRes, purRes, evalRes, astRes, repRes] = await Promise.all([
@@ -4262,87 +4291,116 @@
     }
 
     function applySyncedBundle(bundle, saveToCache = true) {
-      if (bundle.user) {
-        const elName = document.getElementById('header-user-name');
-        const elRole = document.getElementById('header-user-role');
-        if (elName && bundle.user.displayName) elName.innerText = bundle.user.displayName;
-        if (elRole && bundle.user.role) elRole.innerText = bundle.user.role;
-      }
-      if (bundle.master && bundle.master.employees) updateEmployeeList(bundle.master.employees);
-      if (bundle.dashboard) renderDashboard(bundle.dashboard);
-      if (bundle.activities && bundle.activities.data) {
-        const normalizedActs = sortActivitiesNewestFirst(bundle.activities.data.map(normalizeActivity));
-        state.activities = normalizedActs;
-        state.filteredActivities = [...normalizedActs];
-        filterActivities();
-        updateActivityKPIs(bundle.activities.kpis);
-        if (saveToCache && normalizedActs.length > 0 && normalizedActs.every(a => !a.workers || a.workers.length === 0)) {
-          ApiClient.call('activity.list', { period: state.currentPeriod }).then(actRes => {
-            if (actRes && actRes.success && Array.isArray(actRes.data)) {
-              const enriched = sortActivitiesNewestFirst(actRes.data.map(normalizeActivity));
-              state.activities = enriched;
-              state.filteredActivities = [...enriched];
-              filterActivities();
-              renderStaffPerformance();
-              renderDashboardAllActivities();
-            }
-          }).catch(() => {});
+      const safeRun = (label, fn) => {
+        try { fn(); } catch (err) { console.error(`[applySyncedBundle] Error pada ${label}:`, err); }
+      };
+      safeRun('user', () => {
+        if (bundle.user) {
+          const elName = document.getElementById('header-user-name');
+          const elRole = document.getElementById('header-user-role');
+          if (elName && bundle.user.displayName) elName.innerText = bundle.user.displayName;
+          if (elRole && bundle.user.role) elRole.innerText = bundle.user.role;
         }
-      }
-      if (bundle.projects && bundle.projects.data) {
-        state.projects = bundle.projects.data;
-        state.filteredProjects = [...bundle.projects.data];
-        filterProjects();
-        updateProjectKPIs(bundle.projects.kpis);
-      }
-      if (bundle.energy && bundle.energy.data) {
-        const normalizedEng = sortEnergyNewestFirst(bundle.energy.data.map(normalizeEnergyRecord));
-        state.energy = normalizedEng;
-        state.filteredEnergy = [...normalizedEng];
-        filterEnergy();
-      }
-      if (bundle.workOrders && bundle.workOrders.data) {
-        const normalizedWos = bundle.workOrders.data.map(normalizeWorkOrder);
-        state.workOrders = normalizedWos;
-        state.filteredWorkOrders = [...normalizedWos];
-        filterWorkOrders();
-        updateWorkOrderKPIs(bundle.workOrders.kpis);
-      }
-      if (bundle.opexDaily && bundle.opexDaily.data) {
-        state.opexDaily = bundle.opexDaily.data;
-        state.filteredOpexDaily = [...bundle.opexDaily.data];
-        filterDailyOpex();
-        updateDailyOpexKPIs(bundle.opexDaily.kpis);
-      }
-      if (bundle.purchase) renderPurchase(bundle.purchase);
-      if (bundle.assets && bundle.assets.data) {
-        state.assets = bundle.assets.data;
-        state.filteredAssets = [...bundle.assets.data];
-        filterAssets();
-        recalcAssetKPIs();
-      }
-      if (bundle.assetRepairs && bundle.assetRepairs.data) {
-        state.assetRepairs = bundle.assetRepairs.data;
-        state.filteredAssetRepairs = [...bundle.assetRepairs.data];
-        filterAssetRepairs();
-        recalcAssetRepairKPIs();
-      }
-      if (bundle.preventiveMaintenance && bundle.preventiveMaintenance.data) {
-        state.preventiveMaintenance = bundle.preventiveMaintenance.data.map(normalizePmRecord);
-      } else {
-        loadPmFromLocalOrApi();
-      }
-      syncPmAssetSelect();
-      renderPmNotifications();
-      filterPm();
-      if (bundle.evaluations) {
-        state.evaluations = bundle.evaluations;
-        renderEvaluations(bundle.evaluations);
-      }
-      renderRecurringJobAlerts();
-      renderStaffPerformance();
-      renderMaterialUsageDashboard();
-      renderDashboardLivePanels();
+      });
+      safeRun('employees', () => {
+        if (bundle.master && bundle.master.employees) updateEmployeeList(bundle.master.employees);
+      });
+      safeRun('dashboard', () => {
+        if (bundle.dashboard) renderDashboard(bundle.dashboard);
+      });
+      safeRun('activities', () => {
+        if (bundle.activities && bundle.activities.data) {
+          const normalizedActs = sortActivitiesNewestFirst(bundle.activities.data.map(normalizeActivity));
+          state.activities = normalizedActs;
+          state.filteredActivities = [...normalizedActs];
+          filterActivities();
+          updateActivityKPIs(bundle.activities.kpis);
+          if (saveToCache && normalizedActs.length > 0 && normalizedActs.every(a => !a.workers || a.workers.length === 0)) {
+            ApiClient.call('activity.list', { period: state.currentPeriod }, { silent: true }).then(actRes => {
+              if (actRes && actRes.success && Array.isArray(actRes.data)) {
+                const enriched = sortActivitiesNewestFirst(actRes.data.map(normalizeActivity));
+                state.activities = enriched;
+                state.filteredActivities = [...enriched];
+                filterActivities();
+                renderStaffPerformance();
+                renderDashboardAllActivities();
+              }
+            }).catch(() => {});
+          }
+        }
+      });
+      safeRun('projects', () => {
+        if (bundle.projects && bundle.projects.data) {
+          state.projects = bundle.projects.data;
+          state.filteredProjects = [...bundle.projects.data];
+          filterProjects();
+          updateProjectKPIs(bundle.projects.kpis);
+        }
+      });
+      safeRun('energy', () => {
+        if (bundle.energy && bundle.energy.data) {
+          const normalizedEng = sortEnergyNewestFirst(bundle.energy.data.map(normalizeEnergyRecord));
+          state.energy = normalizedEng;
+          state.filteredEnergy = [...normalizedEng];
+          filterEnergy();
+        }
+      });
+      safeRun('workOrders', () => {
+        if (bundle.workOrders && bundle.workOrders.data) {
+          const normalizedWos = bundle.workOrders.data.map(normalizeWorkOrder);
+          state.workOrders = normalizedWos;
+          state.filteredWorkOrders = [...normalizedWos];
+          filterWorkOrders();
+          updateWorkOrderKPIs(bundle.workOrders.kpis);
+        }
+      });
+      safeRun('opexDaily', () => {
+        if (bundle.opexDaily && bundle.opexDaily.data) {
+          state.opexDaily = bundle.opexDaily.data;
+          state.filteredOpexDaily = [...bundle.opexDaily.data];
+          filterDailyOpex();
+          updateDailyOpexKPIs(bundle.opexDaily.kpis);
+        }
+      });
+      safeRun('purchase', () => { if (bundle.purchase) renderPurchase(bundle.purchase); });
+      safeRun('assets', () => {
+        if (bundle.assets && bundle.assets.data) {
+          state.assets = bundle.assets.data;
+          state.filteredAssets = [...bundle.assets.data];
+          filterAssets();
+          recalcAssetKPIs();
+        }
+      });
+      safeRun('assetRepairs', () => {
+        if (bundle.assetRepairs && bundle.assetRepairs.data) {
+          state.assetRepairs = bundle.assetRepairs.data;
+          state.filteredAssetRepairs = [...bundle.assetRepairs.data];
+          filterAssetRepairs();
+          recalcAssetRepairKPIs();
+        }
+      });
+      safeRun('pm', () => {
+        if (bundle.preventiveMaintenance && bundle.preventiveMaintenance.data) {
+          state.preventiveMaintenance = bundle.preventiveMaintenance.data.map(normalizePmRecord);
+        } else {
+          loadPmFromLocalOrApi();
+        }
+        syncPmAssetSelect();
+        renderPmNotifications();
+        filterPm();
+      });
+      safeRun('evaluations', () => {
+        if (bundle.evaluations) {
+          state.evaluations = bundle.evaluations;
+          renderEvaluations(bundle.evaluations);
+        }
+      });
+      safeRun('panels', () => {
+        renderRecurringJobAlerts();
+        renderStaffPerformance();
+        renderMaterialUsageDashboard();
+        renderDashboardLivePanels();
+      });
       if (saveToCache) {
         try {
           localStorage.setItem('agranusa_bundle_' + state.currentPeriod, JSON.stringify(bundle));

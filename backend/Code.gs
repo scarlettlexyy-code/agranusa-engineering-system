@@ -82,7 +82,10 @@ function ensureTab(tabName) {
 }
 
 function ensureAllNewTabs() {
+  const cache = CacheService.getScriptCache();
+  if (cache.get('tabs_verified_v2')) return;
   ['ENERGY_LISTRIK', 'ENERGY_AIR', 'ENERGY_FUEL', 'ENERGY_GAS', 'WORK_ORDERS', 'OPEX_DAILY', 'ASSETS', 'ASSET_REPAIRS', 'PREVENTIVE_MAINTENANCE'].forEach(t => ensureTab(t));
+  cache.put('tabs_verified_v2', '1', 21600);
 }
 
 function getTableData(tabName) {
