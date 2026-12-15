@@ -536,24 +536,24 @@
 
               <div class="grid grid-cols-2 gap-3 my-4">
                 <div class="p-3 rounded-xl bg-surface-container-low/60 border border-surface-container">
-                  <span class="text-[10.5px] uppercase text-outline font-semibold">Efisiensi Energi</span>
-                  <div class="text-[18px] font-bold text-secondary mt-0.5">+4.2%</div>
-                  <span class="text-[10px] text-outline">vs Target Bulanan</span>
+                  <span class="text-[10.5px] uppercase text-outline font-semibold">Work Order Aktif</span>
+                  <div class="text-[18px] font-bold text-primary mt-0.5" id="dash-ins-wo-val">0 WO</div>
+                  <span class="text-[10px] text-outline" id="dash-ins-wo-sub">0 Open • 0 Selesai</span>
                 </div>
                 <div class="p-3 rounded-xl bg-surface-container-low/60 border border-surface-container">
-                  <span class="text-[10.5px] uppercase text-outline font-semibold">Vendor Terunggul</span>
-                  <div class="text-[13px] font-bold text-primary truncate mt-0.5">PT Tirta Jaya</div>
-                  <span class="text-[10px] text-secondary font-medium">Skor SLA 98.4%</span>
+                  <span class="text-[10.5px] uppercase text-outline font-semibold">Preventive Maint.</span>
+                  <div class="text-[16px] font-bold text-secondary mt-0.5" id="dash-ins-pm-val">0 Jadwal</div>
+                  <span class="text-[10px] text-on-tertiary-container font-medium" id="dash-ins-pm-sub">0 Pengingat H-14</span>
                 </div>
                 <div class="p-3 rounded-xl bg-surface-container-low/60 border border-surface-container">
-                  <span class="text-[10.5px] uppercase text-outline font-semibold">Beban Tertinggi</span>
-                  <div class="text-[13px] font-bold text-on-surface mt-0.5">19:00 - 22:00</div>
-                  <span class="text-[10px] text-outline">Peak Dinner Hours</span>
+                  <span class="text-[10.5px] uppercase text-outline font-semibold">Inventaris Asset</span>
+                  <div class="text-[16px] font-bold text-on-surface mt-0.5" id="dash-ins-asset-val">0 Unit</div>
+                  <span class="text-[10px] text-outline" id="dash-ins-asset-sub">0 Perlu Perbaikan</span>
                 </div>
                 <div class="p-3 rounded-xl bg-surface-container-low/60 border border-surface-container">
-                  <span class="text-[10.5px] uppercase text-outline font-semibold">Status Belanja (Opex)</span>
-                  <div class="text-[13px] font-bold text-secondary mt-0.5">Terkendali</div>
-                  <span class="text-[10px] text-secondary font-medium">Hemat 8.7%</span>
+                  <span class="text-[10.5px] uppercase text-outline font-semibold">Belanja Opex</span>
+                  <div class="text-[15px] font-bold text-secondary mt-0.5" id="dash-ins-opex-val">Rp 0</div>
+                  <span class="text-[10px] text-outline font-medium" id="dash-ins-opex-sub">0 transaksi</span>
                 </div>
               </div>
             </div>
@@ -562,6 +562,119 @@
               <span class="material-symbols-outlined text-[18px]">menu_book</span>
               <span>Lihat Draft Laporan Bulanan</span>
             </button>
+          </div>
+        </div>
+
+        <!-- ALL RECORDED ACTIVITIES ON MAIN DASHBOARD -->
+        <div class="bg-white rounded-2xl border border-surface-container shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-surface-container flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-[16px] font-bold text-primary flex items-center gap-2">
+                  <span class="material-symbols-outlined text-secondary">engineering</span> Semua Aktivitas Tercatat
+                </h3>
+                <span id="dash-all-act-count" class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-bold">0 Aktivitas</span>
+              </div>
+              <p class="text-[12px] text-outline mt-0.5">Menampilkan seluruh aktivitas teknisi yang tercatat langsung di halaman utama.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative min-w-[200px]">
+                <span class="material-symbols-outlined absolute left-3 top-2 text-outline text-[17px]">search</span>
+                <input id="dash-act-search" oninput="renderDashboardAllActivities()" type="text" placeholder="Cari pekerjaan, lokasi, teknisi..." class="pl-8 pr-3 py-1.5 rounded-xl bg-surface-container-low text-[12px] border border-transparent focus:border-secondary focus:bg-white focus:outline-none w-full"/>
+              </div>
+              <select id="dash-act-scope" onchange="renderDashboardAllActivities()" class="px-3 py-1.5 rounded-xl bg-surface-container-low text-[12px] font-semibold text-on-surface focus:outline-none">
+                <option value="all">Semua Periode</option>
+                <option value="period">Periode Aktif Saja</option>
+              </select>
+              <button onclick="openModal('modal-daily')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary text-white hover:bg-primary-container text-[12px] font-semibold transition-all">
+                <span class="material-symbols-outlined text-[16px]">add_circle</span>
+                <span>+ Input Aktivitas</span>
+              </button>
+              <button onclick="navigateTo('activity-report'); switchActivityTab('activity');" class="text-[12px] font-bold text-primary hover:text-secondary">Kelola →</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto max-h-[380px] overflow-y-auto">
+            <table class="w-full text-left text-[12.5px] border-collapse">
+              <thead class="sticky top-0 bg-surface-container-low z-10">
+                <tr class="border-b border-surface-container text-outline text-[11px] uppercase tracking-wider font-bold">
+                  <th class="py-2.5 px-4">ID</th>
+                  <th class="py-2.5 px-4">Tanggal</th>
+                  <th class="py-2.5 px-4">Pekerjaan & Kategori</th>
+                  <th class="py-2.5 px-4">Lokasi</th>
+                  <th class="py-2.5 px-4">Teknisi</th>
+                  <th class="py-2.5 px-4">Status</th>
+                  <th class="py-2.5 px-4">Catatan / Shift</th>
+                </tr>
+              </thead>
+              <tbody id="dash-all-activities-body" class="divide-y divide-surface-container"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- LIVE OVERVIEW: WORK ORDER & PREVENTIVE MAINTENANCE -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Work Orders Summary -->
+          <div class="bg-white rounded-2xl border border-surface-container shadow-sm p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-surface-container pb-3">
+              <div>
+                <h3 class="text-[15.5px] font-bold text-primary flex items-center gap-2">
+                  <span class="material-symbols-outlined text-secondary">task_alt</span> Work Order Lintas Departemen
+                </h3>
+                <p class="text-[11.5px] text-outline" id="dash-wo-summary-sub">0 total WO tercatat</p>
+              </div>
+              <button onclick="navigateTo('activity-report'); switchActivityTab('wo');" class="text-[12px] font-bold text-primary hover:text-secondary">Buka Semua →</button>
+            </div>
+            <div id="dash-wo-list" class="flex flex-col gap-2.5 max-h-[280px] overflow-y-auto"></div>
+          </div>
+
+          <!-- Preventive Maintenance Summary -->
+          <div class="bg-white rounded-2xl border border-surface-container shadow-sm p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-surface-container pb-3">
+              <div>
+                <h3 class="text-[15.5px] font-bold text-primary flex items-center gap-2">
+                  <span class="material-symbols-outlined text-secondary">event_repeat</span> Jadwal Preventive Maintenance
+                </h3>
+                <p class="text-[11.5px] text-outline" id="dash-pm-summary-sub">Jadwal bulan ini & pengingat H-14</p>
+              </div>
+              <button onclick="navigateTo('preventive-maintenance')" class="text-[12px] font-bold text-primary hover:text-secondary">Kelola PM →</button>
+            </div>
+            <div id="dash-pm-list" class="flex flex-col gap-2.5 max-h-[280px] overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- LIVE OVERVIEW: ENERGY, OPEX & ASSETS -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Energy Breakdown -->
+          <div class="bg-white rounded-2xl border border-surface-container shadow-sm p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-surface-container pb-3">
+              <h3 class="text-[15px] font-bold text-primary flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-secondary text-[19px]">bolt</span> Konsumsi Energi Periode Ini
+              </h3>
+              <button onclick="navigateTo('energy-consumption')" class="text-[12px] font-bold text-primary hover:text-secondary">Detail →</button>
+            </div>
+            <div id="dash-energy-summary" class="flex flex-col gap-2 text-[12.5px]"></div>
+          </div>
+
+          <!-- Opex Latest -->
+          <div class="bg-white rounded-2xl border border-surface-container shadow-sm p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-surface-container pb-3">
+              <h3 class="text-[15px] font-bold text-primary flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-secondary text-[19px]">payments</span> Belanja Operasional (Opex)
+              </h3>
+              <button onclick="navigateTo('opex')" class="text-[12px] font-bold text-primary hover:text-secondary">Detail →</button>
+            </div>
+            <div id="dash-opex-list" class="flex flex-col gap-2 text-[12px] max-h-[240px] overflow-y-auto"></div>
+          </div>
+
+          <!-- Assets & Repairs -->
+          <div class="bg-white rounded-2xl border border-surface-container shadow-sm p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-surface-container pb-3">
+              <h3 class="text-[15px] font-bold text-primary flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-secondary text-[19px]">inventory_2</span> Asset & Perbaikan Terbaru
+              </h3>
+              <button onclick="navigateTo('asset-management')" class="text-[12px] font-bold text-primary hover:text-secondary">Detail →</button>
+            </div>
+            <div id="dash-asset-summary" class="flex flex-col gap-2 text-[12px] max-h-[240px] overflow-y-auto"></div>
           </div>
         </div>
       </section>
@@ -4171,6 +4284,7 @@
               state.filteredActivities = [...enriched];
               filterActivities();
               renderStaffPerformance();
+              renderDashboardAllActivities();
             }
           }).catch(() => {});
         }
@@ -4505,6 +4619,214 @@
       if (dotE) { dotE.setAttribute('cx', peakX.toFixed(1)); dotE.setAttribute('cy', peakYE.toFixed(1)); }
       if (dotT) { dotT.setAttribute('cx', peakX.toFixed(1)); dotT.setAttribute('cy', peakYA.toFixed(1)); }
       if (lineP) { lineP.setAttribute('x1', peakX.toFixed(1)); lineP.setAttribute('x2', peakX.toFixed(1)); lineP.setAttribute('y1', peakYE.toFixed(1)); }
+
+      // 6. Executive Insights 4 Mini Cards (Work Order, PM, Asset, Opex)
+      const allWos = state.workOrders || [];
+      const woOpenCount = allWos.filter(w => w.status === 'Open' || w.status === 'In Progress').length;
+      const woDoneCount = allWos.filter(w => w.status === 'Completed').length;
+      const elInsWo = document.getElementById('dash-ins-wo-val');
+      const elInsWoSub = document.getElementById('dash-ins-wo-sub');
+      if (elInsWo) elInsWo.innerText = `${allWos.length} WO`;
+      if (elInsWoSub) elInsWoSub.innerText = `${woOpenCount} Aktif • ${woDoneCount} Selesai`;
+
+      const allPm = state.preventiveMaintenance || [];
+      const pmMonth = allPm.filter(p => String(p.scheduled_date || '').startsWith(curPeriod));
+      const pmAlertCount = allPm.filter(p => p.status !== 'Completed' && getPmDaysDiff(p.scheduled_date) <= 14).length;
+      const elInsPm = document.getElementById('dash-ins-pm-val');
+      const elInsPmSub = document.getElementById('dash-ins-pm-sub');
+      if (elInsPm) elInsPm.innerText = `${pmMonth.length} Jadwal`;
+      if (elInsPmSub) elInsPmSub.innerText = `${pmAlertCount} Pengingat H-14`;
+
+      const allAssets = state.assets || [];
+      const assetIssueCount = allAssets.filter(a => a.status === 'Perlu Perbaikan' || a.status === 'Rusak').length;
+      const elInsAst = document.getElementById('dash-ins-asset-val');
+      const elInsAstSub = document.getElementById('dash-ins-asset-sub');
+      if (elInsAst) elInsAst.innerText = `${allAssets.length} Unit`;
+      if (elInsAstSub) elInsAstSub.innerText = `${assetIssueCount} Perlu Perbaikan`;
+
+      const elInsOpex = document.getElementById('dash-ins-opex-val');
+      const elInsOpexSub = document.getElementById('dash-ins-opex-sub');
+      if (elInsOpex) elInsOpex.innerText = `Rp ${Math.round(totalOpex).toLocaleString('id-ID')}`;
+      if (elInsOpexSub) elInsOpexSub.innerText = `${periodOpex.length} transaksi ${shortM}`;
+
+      // 7. Render All Recorded Activities Table on Main Dashboard
+      renderDashboardAllActivities();
+
+      // 8. Work Order Overview List
+      const woListEl = document.getElementById('dash-wo-list');
+      const woSubEl = document.getElementById('dash-wo-summary-sub');
+      if (woSubEl) woSubEl.innerText = `${allWos.length} total WO (${woOpenCount} aktif, ${woDoneCount} selesai)`;
+      if (woListEl) {
+        if (allWos.length === 0) {
+          woListEl.innerHTML = '<div class="p-4 rounded-xl bg-surface-container-low/60 text-center text-[12px] text-outline">Belum ada Work Order tercatat.</div>';
+        } else {
+          woListEl.innerHTML = allWos.slice(0, 8).map(w => {
+            const stCls = w.status === 'Completed' ? 'bg-secondary-container text-on-secondary-container' : (w.status === 'In Progress' ? 'bg-surface-container-high text-primary' : 'bg-error-container text-error');
+            return `
+              <div class="p-3 rounded-xl bg-surface-container-low/50 border border-surface-container flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-[11px] font-bold text-primary">${w.wo_id || '-'}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-white border border-surface-container text-[10px] font-semibold text-outline">${w.department || '-'}</span>
+                  </div>
+                  <div class="font-bold text-[12.5px] text-on-surface truncate mt-0.5">${w.title || '-'}</div>
+                  <div class="text-[11px] text-outline truncate">${w.location_id || '-'} • PIC: ${w.pic_technician || 'Belum Ditugaskan'} • ${formatDateID(w.order_date)}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold shrink-0 ${stCls}">${w.status || 'Open'}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 9. Preventive Maintenance Overview List
+      const pmListEl = document.getElementById('dash-pm-list');
+      const pmSubEl = document.getElementById('dash-pm-summary-sub');
+      if (pmSubEl) pmSubEl.innerText = `${pmMonth.length} jadwal di ${periodLabel} • ${pmAlertCount} pengingat ≤ 14 hari`;
+      if (pmListEl) {
+        const sortedPm = [...allPm].sort((a, b) => String(a.scheduled_date || '').localeCompare(String(b.scheduled_date || '')));
+        if (sortedPm.length === 0) {
+          pmListEl.innerHTML = '<div class="p-4 rounded-xl bg-surface-container-low/60 text-center text-[12px] text-outline">Belum ada jadwal Preventive Maintenance. Klik Kelola PM untuk menambah.</div>';
+        } else {
+          pmListEl.innerHTML = sortedPm.slice(0, 8).map(p => {
+            const d = getPmDaysDiff(p.scheduled_date);
+            const tag = p.status === 'Completed' ? 'Selesai' : (d < 0 ? `Terlambat ${Math.abs(d)} hr` : (d === 0 ? 'Hari Ini' : `H-${d}`));
+            const tagCls = p.status === 'Completed' ? 'bg-secondary-container text-on-secondary-container' : (d < 0 ? 'bg-error text-white' : (d <= 14 ? 'bg-tertiary-fixed text-on-tertiary-container' : 'bg-surface-container text-outline'));
+            return `
+              <div class="p-3 rounded-xl bg-surface-container-low/50 border border-surface-container flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="font-bold text-[12.5px] text-on-surface truncate">${p.pm_name}</div>
+                  <div class="text-[11px] text-outline truncate">${p.location_id} • ${formatDateID(p.scheduled_date)} • ${p.frequency} • PIC: ${p.pic_technician}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold shrink-0 ${tagCls}">${tag}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 10. Energy Summary Card
+      const engSumEl = document.getElementById('dash-energy-summary');
+      if (engSumEl) {
+        const cats = [
+          { name: 'Listrik PLN', unit: 'kWh', icon: '⚡' },
+          { name: 'Air PDAM', unit: 'm³', icon: '💧' },
+          { name: 'Gas LPG', unit: 'kg', icon: '🔥' },
+          { name: 'Fuel Genset', unit: 'Liter', icon: '⛽' }
+        ];
+        engSumEl.innerHTML = cats.map(c => {
+          const recs = periodEnergy.filter(e => e.category === c.name);
+          const usage = recs.reduce((s, e) => s + (parseFloat(e.usage_value) || 0), 0);
+          const cost = recs.reduce((s, e) => s + (parseFloat(e.calculated_cost) || 0), 0);
+          return `
+            <div class="p-2.5 rounded-xl bg-surface-container-low/60 border border-surface-container flex items-center justify-between">
+              <div>
+                <div class="font-bold text-on-surface">${c.icon} ${c.name}</div>
+                <div class="text-[11px] text-outline">${recs.length} entri • ${Math.round(usage).toLocaleString('id-ID')} ${c.unit}</div>
+              </div>
+              <div class="font-bold text-primary">Rp ${Math.round(cost).toLocaleString('id-ID')}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 11. Opex Summary List
+      const opexListEl = document.getElementById('dash-opex-list');
+      if (opexListEl) {
+        if (periodOpex.length === 0) {
+          opexListEl.innerHTML = `<div class="p-4 rounded-xl bg-surface-container-low/60 text-center text-[12px] text-outline">Belum ada transaksi Opex di ${periodLabel}.</div>`;
+        } else {
+          opexListEl.innerHTML = periodOpex.slice(0, 6).map(o => `
+            <div class="p-2.5 rounded-xl bg-surface-container-low/60 border border-surface-container flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-on-surface truncate">${o.item_name || o.category || '-'}</div>
+                <div class="text-[10.5px] text-outline truncate">${formatDateID(o.record_date)} • ${o.vendor || '-'}</div>
+              </div>
+              <div class="font-bold text-primary shrink-0">Rp ${Math.round(parseFloat(o.total_amount) || 0).toLocaleString('id-ID')}</div>
+            </div>
+          `).join('');
+        }
+      }
+
+      // 12. Assets & Repairs Summary List
+      const assetSumEl = document.getElementById('dash-asset-summary');
+      if (assetSumEl) {
+        const repairs = state.assetRepairs || [];
+        const goodAssets = allAssets.filter(a => a.status === 'Baik / Normal').length;
+        const headerHtml = `
+          <div class="p-2.5 rounded-xl bg-primary/5 border border-primary/20 flex items-center justify-between">
+            <span class="font-semibold text-primary">Total Asset: ${allAssets.length} Unit</span>
+            <span class="text-[11px] font-bold text-secondary">${goodAssets} Baik • ${assetIssueCount} Kendala</span>
+          </div>
+        `;
+        const repairHtml = repairs.length === 0
+          ? '<div class="p-3 rounded-xl bg-surface-container-low/60 text-center text-[11.5px] text-outline">Belum ada riwayat perbaikan asset.</div>'
+          : repairs.slice(0, 4).map(r => `
+              <div class="p-2.5 rounded-xl bg-surface-container-low/60 border border-surface-container">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-on-surface truncate">${r.asset_name || '-'}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white border border-surface-container text-primary shrink-0">${r.status || '-'}</span>
+                </div>
+                <div class="text-[10.5px] text-outline truncate mt-0.5">${r.location_id || '-'} • ${r.repaired_by_name || '-'}</div>
+              </div>
+            `).join('');
+        assetSumEl.innerHTML = headerHtml + repairHtml;
+      }
+    };
+
+    window.renderDashboardAllActivities = function() {
+      const tbody = document.getElementById('dash-all-activities-body');
+      const countEl = document.getElementById('dash-all-act-count');
+      if (!tbody) return;
+
+      const q = (document.getElementById('dash-act-search')?.value || '').toLowerCase();
+      const scope = document.getElementById('dash-act-scope')?.value || 'all';
+      const curPeriod = state.currentPeriod || getCurrentPeriodISO();
+
+      const list = (state.activities || []).filter(a => {
+        if (scope === 'period' && !String(a.activity_date || '').startsWith(curPeriod)) return false;
+        if (q) {
+          const workersStr = (a.workers || []).join(' ').toLowerCase();
+          const m = String(a.activity_id || '').toLowerCase().includes(q) ||
+                    String(a.job_name || '').toLowerCase().includes(q) ||
+                    String(a.location_id || '').toLowerCase().includes(q) ||
+                    String(a.job_category || '').toLowerCase().includes(q) ||
+                    workersStr.includes(q);
+          if (!m) return false;
+        }
+        return true;
+      });
+
+      if (countEl) countEl.innerText = `${list.length} Aktivitas`;
+      tbody.innerHTML = '';
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-6 text-outline">Belum ada aktivitas tercatat.</td></tr>';
+        return;
+      }
+
+      list.forEach(a => {
+        let badge = '';
+        if (a.status === 'Done') badge = '<span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-secondary-container text-on-secondary-container">Done</span>';
+        else if (a.status === 'In Progress') badge = '<span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-surface-container-high text-primary">In Progress</span>';
+        else badge = '<span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-tertiary-fixed text-on-tertiary-container">Pending</span>';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-surface-container-low/40 transition-colors';
+        tr.innerHTML = `
+          <td class="py-2.5 px-4 font-mono text-[11.5px] font-bold text-primary">${a.activity_id || '-'}</td>
+          <td class="py-2.5 px-4 font-medium">${formatDateID(a.activity_date)}</td>
+          <td class="py-2.5 px-4 max-w-xs">
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary/10 text-primary uppercase mr-1">${a.job_category || 'General'}</span>
+            <span class="font-bold text-on-surface">${a.job_name || '-'}</span>
+          </td>
+          <td class="py-2.5 px-4 font-medium text-on-surface">${a.location_id || '-'}</td>
+          <td class="py-2.5 px-4">${(a.workers || []).length > 0 ? a.workers.map(w => `<span class="inline-flex px-2 py-0.5 rounded-full bg-surface-container-low text-[10.5px] mr-1">● ${w}</span>`).join('') : '<span class="text-outline text-[11px]">-</span>'}</td>
+          <td class="py-2.5 px-4">${badge}</td>
+          <td class="py-2.5 px-4 text-[11.5px] text-outline max-w-xs truncate">${a.notes || '-'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
     };
 
     // ========================================================
