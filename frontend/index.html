@@ -698,6 +698,10 @@
 
           <!-- Sub-Tabs: Aktivitas Teknisi VS Laporan Work Order -->
           <div class="flex flex-wrap items-center gap-3">
+            <button onclick="openModal('modal-material-catalog')" class="px-3.5 py-2 rounded-xl bg-white border border-surface-container hover:bg-surface-container-low text-primary text-[12.5px] font-bold flex items-center gap-1.5 shadow-sm transition-all">
+              <span class="material-symbols-outlined text-[18px] text-secondary">inventory</span>
+              <span>Katalog Barang & Harga</span>
+            </button>
             <button onclick="navigateTo('material-usage')" class="px-3.5 py-2 rounded-xl bg-secondary-container/50 hover:bg-secondary-container text-on-secondary-container text-[12.5px] font-bold flex items-center gap-1.5 transition-all">
               <span class="material-symbols-outlined text-[18px]">construction</span>
               <span>Dashboard Barang Operasional</span>
@@ -953,7 +957,7 @@
               </button>
               <button onclick="openModal('modal-work-order')" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white hover:bg-primary-container text-[13px] font-semibold shadow-sm transition-all">
                 <span class="material-symbols-outlined text-[18px] text-secondary-fixed">add_task</span>
-                <span>+ Buat Work Order Baru</span>
+                <span>+ Input Laporan Work Order</span>
               </button>
             </div>
           </div>
@@ -1134,6 +1138,10 @@
               <span class="material-symbols-outlined text-[18px] text-primary">arrow_back</span>
               <span>Activity & Work Order</span>
             </button>
+            <button onclick="openModal('modal-material-catalog')" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-secondary text-white hover:opacity-90 text-[13px] font-semibold shadow-sm transition-all">
+              <span class="material-symbols-outlined text-[18px]">inventory</span>
+              <span>Kelola Katalog Barang & Harga</span>
+            </button>
             <button onclick="exportMaterialUsageCsv()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary text-white hover:bg-primary-container text-[13px] font-semibold shadow-sm transition-all">
               <span class="material-symbols-outlined text-[18px] text-secondary-fixed">download</span>
               <span>Export CSV</span>
@@ -1231,6 +1239,8 @@
                   <th class="py-3 px-4 w-16 text-center">Rank</th>
                   <th class="py-3 px-4">Nama Barang / Sparepart</th>
                   <th class="py-3 px-4 text-center">Frekuensi Dipakai</th>
+                  <th class="py-3 px-4 text-right">Harga Satuan (Katalog)</th>
+                  <th class="py-3 px-4 text-right">Estimasi Total Cost</th>
                   <th class="py-3 px-4">Sumber Data</th>
                   <th class="py-3 px-4">Lokasi & Pekerjaan Terkait</th>
                   <th class="py-3 px-4">Terakhir Dipakai</th>
@@ -2310,26 +2320,29 @@
   <!-- MODALS -->
   <!-- ========================================== -->
 
-  <!-- Modal: Buat Work Order (WO) -->
+  <!-- Modal: Input Laporan Work Order (Dari Departemen Lain) -->
   <div id="modal-work-order" class="modal-backdrop fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-surface-container overflow-hidden">
+    <div class="bg-white rounded-2xl w-full max-w-xl shadow-2xl border border-surface-container overflow-hidden">
       <div class="p-5 border-b border-surface-container flex items-center justify-between bg-surface-container-low/50">
-        <h3 class="text-[16px] font-bold text-primary flex items-center gap-2">
-          <span class="material-symbols-outlined text-secondary">add_task</span> Buat Work Order (WO) Baru
-        </h3>
+        <div>
+          <h3 class="text-[16px] font-bold text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined text-secondary">assignment_returned</span> Input Laporan Work Order (Dari Dept. Lain)
+          </h3>
+          <p class="text-[11px] text-outline mt-0.5">Mencatat laporan permintaan kerja yang masuk dari departemen lain untuk ditindaklanjuti Engineering.</p>
+        </div>
         <button onclick="closeModal('modal-work-order')" class="text-outline hover:text-on-surface">
           <span class="material-symbols-outlined text-[20px]">close</span>
         </button>
       </div>
-      <form onsubmit="submitWorkOrder(event)" class="p-5 flex flex-col gap-4 text-[13px]">
+      <form onsubmit="submitWorkOrder(event)" class="p-5 flex flex-col gap-3.5 text-[13px] max-h-[82vh] overflow-y-auto">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-outline font-semibold mb-1">Tanggal *</label>
+            <label class="block text-outline font-semibold mb-1">Tanggal Laporan *</label>
             <input id="form-wo-date" type="date" required value="2026-05-19" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="block text-outline font-semibold">Work Order Dari *</label>
+              <label class="block text-outline font-semibold">Laporan Dari Departemen *</label>
               <button type="button" onclick="promptAddDepartment()" class="text-[11px] font-bold text-secondary hover:text-primary flex items-center gap-1 transition-colors px-1.5 py-0.5 rounded-lg hover:bg-secondary-container/40">
                 <span class="material-symbols-outlined text-[14px]">add_circle</span>
                 <span>+ Tambah Dept</span>
@@ -2351,7 +2364,13 @@
             <input id="form-wo-location" type="text" required placeholder="Contoh: Villa 05, Lobby, Pool..." class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
           </div>
           <div>
-            <label class="block text-outline font-semibold mb-1">Tipikal Pekerjaan *</label>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-outline font-semibold">Tipikal Pekerjaan *</label>
+              <button type="button" onclick="promptAddJobCategory()" class="text-[11px] font-bold text-secondary hover:text-primary flex items-center gap-1 transition-colors px-1.5 py-0.5 rounded-lg hover:bg-secondary-container/40">
+                <span class="material-symbols-outlined text-[14px]">add_circle</span>
+                <span>+ Tambah Tipikal</span>
+              </button>
+            </div>
             <select id="form-wo-category" required class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
               <option value="Electrical">Electrical</option>
               <option value="Plumbing">Plumbing</option>
@@ -2366,8 +2385,8 @@
           <input id="form-wo-title" type="text" required placeholder="Contoh: AC kamar utama tidak dingin / lampu kolam mati" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
         </div>
         <div>
-          <label class="block text-outline font-semibold mb-1">Deskripsi Detail Permintaan</label>
-          <textarea id="form-wo-desc" rows="2" placeholder="Detail keluhan tamu / informasi tambahan..." class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"></textarea>
+          <label class="block text-outline font-semibold mb-1">Deskripsi Detail Laporan</label>
+          <textarea id="form-wo-desc" rows="2" placeholder="Detail keluhan / informasi dari departemen pelapor..." class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"></textarea>
         </div>
         <div class="grid grid-cols-3 gap-3">
           <div>
@@ -2385,7 +2404,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-outline font-semibold mb-1">Status Awal</label>
+            <label class="block text-outline font-semibold mb-1">Status Penanganan</label>
             <select id="form-wo-status" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none">
               <option value="Open">Open</option>
               <option value="In Progress">In Progress</option>
@@ -2393,9 +2412,23 @@
             </select>
           </div>
         </div>
-        <div>
-          <label class="block text-outline font-semibold mb-1">Barang / Sparepart yang Dipakai (Opsional)</label>
-          <input id="form-wo-materials" type="text" placeholder="Pisahkan dengan koma, contoh: Driver LED 12W, Seal Tape" class="w-full p-2.5 rounded-xl bg-surface-container-low border border-transparent focus:border-secondary focus:bg-white focus:outline-none"/>
+        <div class="p-3 rounded-xl bg-surface-container-low/60 border border-surface-container flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <label class="text-[12px] text-primary font-bold">Barang / Material yang Dipakai (Opsional)</label>
+            <button type="button" onclick="openModal('modal-material-catalog')" class="text-[11px] font-bold text-secondary hover:underline">+ Kelola Katalog Harga</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="wo-catalog-select" class="flex-1 min-w-[180px] p-2 rounded-lg bg-white border border-surface-container text-[12px] focus:border-secondary focus:outline-none">
+              <option value="">-- Pilih dari Katalog Barang --</option>
+            </select>
+            <input id="wo-catalog-qty" type="number" min="1" step="1" value="1" class="w-16 p-2 rounded-lg bg-white border border-surface-container text-[12px] text-center font-bold" title="Qty"/>
+            <button type="button" onclick="addCatalogItemToWo()" class="px-3 py-2 rounded-lg bg-secondary text-white text-[12px] font-bold hover:opacity-90 shrink-0">+ Pakai</button>
+          </div>
+          <input id="form-wo-materials" type="text" oninput="updateWoMaterialCostPreview()" placeholder="Atau ketik manual pisahkan koma, contoh: Driver LED 12W, Seal Tape" class="w-full p-2 rounded-lg bg-white border border-surface-container text-[12px] focus:border-secondary focus:outline-none"/>
+          <div class="flex items-center justify-between text-[11.5px]">
+            <span class="text-outline">Estimasi Cost Material Terpakai:</span>
+            <strong id="wo-material-cost-preview" class="text-primary">Rp 0</strong>
+          </div>
         </div>
         <div>
           <label class="block text-outline font-semibold mb-1">Catatan Tambahan</label>
@@ -2403,7 +2436,7 @@
         </div>
         <div class="pt-3 border-t border-surface-container flex items-center justify-end gap-2">
           <button type="button" onclick="closeModal('modal-work-order')" class="px-4 py-2 rounded-xl text-outline hover:bg-surface-container-low">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white hover:bg-primary-container font-semibold">Simpan Work Order</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white hover:bg-primary-container font-semibold">Simpan Laporan Work Order</button>
         </div>
       </form>
     </div>
@@ -3259,6 +3292,76 @@
     </div>
   </div>
 
+  <datalist id="material-catalog-datalist"></datalist>
+
+  <!-- Modal: Katalog Barang / Material & Harga -->
+  <div id="modal-material-catalog" class="modal-backdrop fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-3xl shadow-2xl border border-surface-container overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="p-5 border-b border-surface-container flex items-center justify-between bg-surface-container-low/50 shrink-0">
+        <div>
+          <h3 class="text-[16px] font-bold text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined text-secondary">inventory</span> Katalog Barang / Material & Harga Satuan
+          </h3>
+          <p class="text-[11.5px] text-outline mt-0.5">Daftar barang operasional beserta harga satuan untuk menghitung otomatis cost material saat pekerjaan.</p>
+        </div>
+        <button onclick="closeModal('modal-material-catalog')" class="text-outline hover:text-on-surface p-1 rounded-lg">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <div class="p-5 flex flex-col gap-4 overflow-y-auto flex-1 text-[13px]">
+        <form onsubmit="submitMaterialCatalogItem(event)" class="p-4 rounded-2xl bg-surface-container-low/60 border border-surface-container grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-4">
+            <label class="block text-[11px] text-outline font-bold uppercase mb-1">Nama Barang / Material *</label>
+            <input id="cat-mat-name" type="text" required placeholder="Contoh: Freon R32 / Seal Tape" class="w-full p-2 rounded-xl bg-white border border-surface-container focus:border-secondary focus:outline-none"/>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] text-outline font-bold uppercase mb-1">Satuan *</label>
+            <select id="cat-mat-unit" class="w-full p-2 rounded-xl bg-white border border-surface-container focus:border-secondary focus:outline-none">
+              <option value="Pcs">Pcs</option>
+              <option value="Unit">Unit</option>
+              <option value="Meter">Meter</option>
+              <option value="Roll">Roll</option>
+              <option value="Liter">Liter</option>
+              <option value="Kg">Kg</option>
+              <option value="Set">Set</option>
+              <option value="Kaleng">Kaleng</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] text-outline font-bold uppercase mb-1">Harga Satuan (Rp) *</label>
+            <input id="cat-mat-price" type="number" min="0" step="500" required placeholder="Contoh: 150000" class="w-full p-2 rounded-xl bg-white border border-surface-container focus:border-secondary focus:outline-none font-bold text-primary"/>
+          </div>
+          <div class="sm:col-span-3 flex gap-2">
+            <select id="cat-mat-category" class="flex-1 p-2 rounded-xl bg-white border border-surface-container focus:border-secondary focus:outline-none">
+              <option value="Mechanical">Mechanical</option>
+              <option value="Electrical">Electrical</option>
+              <option value="Plumbing">Plumbing</option>
+              <option value="Civil">Civil</option>
+              <option value="IT">IT</option>
+              <option value="Umum">Umum</option>
+            </select>
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-primary text-white hover:bg-primary-container font-bold shrink-0">+ Tambah</button>
+          </div>
+        </form>
+
+        <div class="border border-surface-container rounded-2xl overflow-hidden">
+          <table class="w-full text-left text-[12.5px] border-collapse">
+            <thead>
+              <tr class="bg-surface-container-low text-[11px] uppercase tracking-wider text-outline font-bold border-b border-surface-container">
+                <th class="py-2.5 px-4">Nama Barang / Material</th>
+                <th class="py-2.5 px-3">Kategori</th>
+                <th class="py-2.5 px-3 text-center">Satuan</th>
+                <th class="py-2.5 px-4 text-right">Harga Satuan</th>
+                <th class="py-2.5 px-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="material-catalog-table-body" class="divide-y divide-surface-container"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-primary text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-[13px] border border-secondary/30 transition-all">
     <span class="material-symbols-outlined text-secondary-fixed text-[20px]" id="toast-icon">check_circle</span>
@@ -3881,6 +3984,7 @@
       assetSubTab: 'list',
       preventiveMaintenance: [],
       filteredPm: [],
+      materialCatalog: [],
       employees: [],
       purchases: [],
       evaluations: []
@@ -4388,6 +4492,15 @@
         syncPmAssetSelect();
         renderPmNotifications();
         filterPm();
+      });
+      safeRun('materialCatalog', () => {
+        if (bundle.materialCatalog && bundle.materialCatalog.data) {
+          state.materialCatalog = bundle.materialCatalog.data;
+          saveMaterialCatalogLocal(state.materialCatalog);
+          renderMaterialCatalog();
+        } else {
+          loadMaterialCatalogLocalOrApi();
+        }
       });
       safeRun('evaluations', () => {
         if (bundle.evaluations) {
@@ -6015,6 +6128,205 @@
       } catch (e) {}
     }
 
+    // Dynamic Job Category (Tipikal Pekerjaan) Manager
+    window.promptAddJobCategory = function() {
+      const catName = prompt('Tambah Tipikal Pekerjaan Baru:\nMasukkan nama tipikal pekerjaan (contoh: HVAC, Pool & Spa, Carpentry, Pest Control):');
+      if (!catName || !catName.trim()) return;
+      const clean = catName.trim();
+      addJobCategoryOption(clean, true);
+      showToast(`Tipikal pekerjaan "${clean}" berhasil ditambahkan!`);
+    };
+
+    function addJobCategoryOption(catName, autoSelect = false) {
+      if (!catName) return;
+      let customCats = [];
+      try {
+        customCats = JSON.parse(localStorage.getItem('agranusa_custom_job_cats') || '[]');
+      } catch (e) {}
+
+      if (!customCats.includes(catName)) {
+        customCats.push(catName);
+        localStorage.setItem('agranusa_custom_job_cats', JSON.stringify(customCats));
+      }
+
+      const targetIds = ['form-wo-category', 'wo-filter-cat', 'act-filter-category', 'form-pm-cat'];
+      targetIds.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        let exists = false;
+        for (let i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value.toLowerCase() === catName.toLowerCase()) {
+            exists = true;
+            if (autoSelect && id === 'form-wo-category') sel.selectedIndex = i;
+            break;
+          }
+        }
+        if (!exists) {
+          const opt = document.createElement('option');
+          opt.value = catName;
+          opt.textContent = catName;
+          sel.appendChild(opt);
+          if (autoSelect && id === 'form-wo-category') opt.selected = true;
+        }
+      });
+
+      document.querySelectorAll('.daily-row-cat').forEach(sel => {
+        let exists = false;
+        for (let i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value.toLowerCase() === catName.toLowerCase()) { exists = true; break; }
+        }
+        if (!exists) {
+          const opt = document.createElement('option');
+          opt.value = catName;
+          opt.textContent = catName;
+          sel.appendChild(opt);
+        }
+      });
+    }
+
+    function initCustomJobCategories() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('agranusa_custom_job_cats') || '[]');
+        saved.forEach(c => addJobCategoryOption(c, false));
+      } catch (e) {}
+    }
+
+    // ========================================================
+    // MATERIAL CATALOG & COST CALCULATION
+    // ========================================================
+    function saveMaterialCatalogLocal(list) {
+      try { localStorage.setItem('agranusa_material_catalog', JSON.stringify(list || [])); } catch (e) {}
+    }
+
+    async function loadMaterialCatalogLocalOrApi() {
+      try {
+        const res = await ApiClient.call('material.list', {}, { silent: true });
+        if (res && res.success && Array.isArray(res.data)) {
+          state.materialCatalog = res.data;
+          saveMaterialCatalogLocal(state.materialCatalog);
+          renderMaterialCatalog();
+          return;
+        }
+      } catch (e) {}
+      try {
+        const saved = JSON.parse(localStorage.getItem('agranusa_material_catalog') || '[]');
+        state.materialCatalog = Array.isArray(saved) ? saved : [];
+      } catch (e) {
+        state.materialCatalog = [];
+      }
+      renderMaterialCatalog();
+    }
+
+    function lookupMaterialItem(rawToken) {
+      const cleanToken = String(rawToken || '').trim();
+      const qtyMatch = cleanToken.match(/^(.*?)\s*[x×]\s*(\d+(?:[.,]\d+)?)$/i);
+      const baseName = (qtyMatch ? qtyMatch[1] : cleanToken).trim();
+      const qty = qtyMatch ? (parseFloat(qtyMatch[2].replace(',', '.')) || 1) : 1;
+      const catalog = state.materialCatalog || [];
+      const found = catalog.find(m => String(m.material_name || '').toLowerCase() === baseName.toLowerCase()) ||
+                    catalog.find(m => baseName.toLowerCase().includes(String(m.material_name || '').toLowerCase()));
+      const unitPrice = found ? (parseFloat(found.unit_price) || 0) : 0;
+      return { baseName, qty, catalogItem: found, unitPrice, totalCost: Math.round(unitPrice * qty) };
+    }
+
+    function calculateMaterialsCost(materialsText) {
+      if (!materialsText) return 0;
+      return String(materialsText).split(',').reduce((sum, token) => {
+        const t = token.trim();
+        if (!t) return sum;
+        return sum + lookupMaterialItem(t).totalCost;
+      }, 0);
+    }
+
+    window.renderMaterialCatalog = function() {
+      const list = state.materialCatalog || [];
+      const tbody = document.getElementById('material-catalog-table-body');
+      if (tbody) {
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-outline">Katalog barang masih kosong. Tambahkan barang & harga satuan di atas.</td></tr>';
+        } else {
+          tbody.innerHTML = list.map(m => `
+            <tr class="hover:bg-surface-container-low/40">
+              <td class="py-2.5 px-4 font-bold text-on-surface">${m.material_name}</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-primary/10 text-primary text-[11px] font-semibold">${m.category || 'Umum'}</span></td>
+              <td class="py-2.5 px-3 text-center text-outline">${m.unit || 'Pcs'}</td>
+              <td class="py-2.5 px-4 text-right font-bold text-primary">Rp ${Math.round(parseFloat(m.unit_price) || 0).toLocaleString('id-ID')}</td>
+              <td class="py-2.5 px-3 text-center">
+                <button type="button" onclick="deleteMaterialCatalogItem('${m.material_id}')" class="p-1 text-outline hover:text-error rounded-lg" title="Hapus">
+                  <span class="material-symbols-outlined text-[17px]">delete</span>
+                </button>
+              </td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      const woSel = document.getElementById('wo-catalog-select');
+      if (woSel) {
+        woSel.innerHTML = '<option value="">-- Pilih dari Katalog Barang --</option>' + list.map(m =>
+          `<option value="${m.material_name}">${m.material_name} (Rp ${Math.round(parseFloat(m.unit_price) || 0).toLocaleString('id-ID')}/${m.unit || 'Pcs'})</option>`
+        ).join('');
+      }
+
+      const dl = document.getElementById('material-catalog-datalist');
+      if (dl) {
+        dl.innerHTML = list.map(m => `<option value="${m.material_name} x1">${m.material_name} — Rp ${Math.round(parseFloat(m.unit_price) || 0).toLocaleString('id-ID')}/${m.unit || 'Pcs'}</option>`).join('');
+      }
+
+      updateWoMaterialCostPreview();
+      filterMaterialUsage();
+    };
+
+    window.submitMaterialCatalogItem = async function(e) {
+      e.preventDefault();
+      const payload = {
+        material_name: document.getElementById('cat-mat-name').value.trim(),
+        unit: document.getElementById('cat-mat-unit').value,
+        unit_price: parseFloat(document.getElementById('cat-mat-price').value) || 0,
+        category: document.getElementById('cat-mat-category').value
+      };
+      if (!payload.material_name) return;
+
+      const res = await ApiClient.call('material.create', payload, { silent: true });
+      const newItem = (res && res.success && res.data)
+        ? res.data
+        : { material_id: 'MAT-' + Math.random().toString(36).substring(2, 7).toUpperCase(), ...payload };
+
+      state.materialCatalog.push(newItem);
+      saveMaterialCatalogLocal(state.materialCatalog);
+      e.target.reset();
+      renderMaterialCatalog();
+      showToast(res && res.success ? res.message : `Barang "${payload.material_name}" ditambahkan ke katalog.`);
+    };
+
+    window.deleteMaterialCatalogItem = async function(matId) {
+      state.materialCatalog = (state.materialCatalog || []).filter(m => m.material_id !== matId);
+      saveMaterialCatalogLocal(state.materialCatalog);
+      renderMaterialCatalog();
+      await ApiClient.call('material.delete', { material_id: matId }, { silent: true });
+      showToast('Barang dihapus dari katalog.');
+    };
+
+    window.addCatalogItemToWo = function() {
+      const sel = document.getElementById('wo-catalog-select');
+      const qtyEl = document.getElementById('wo-catalog-qty');
+      const inp = document.getElementById('form-wo-materials');
+      if (!sel || !sel.value || !inp) return;
+      const qty = Math.max(1, parseInt(qtyEl?.value || '1', 10) || 1);
+      const token = `${sel.value} x${qty}`;
+      const cur = inp.value.trim();
+      inp.value = cur ? `${cur}, ${token}` : token;
+      updateWoMaterialCostPreview();
+    };
+
+    window.updateWoMaterialCostPreview = function() {
+      const inp = document.getElementById('form-wo-materials');
+      const out = document.getElementById('wo-material-cost-preview');
+      if (!inp || !out) return;
+      const total = calculateMaterialsCost(inp.value);
+      out.innerText = `Rp ${total.toLocaleString('id-ID')}`;
+    };
+
     function normalizeWorkOrder(w) {
       if (!w) return w;
       return {
@@ -6162,9 +6474,13 @@
       showToast('Menyimpan Work Order baru...');
       const matEl = document.getElementById('form-wo-materials');
       const materials = matEl ? matEl.value.trim() : '';
+      const materialCost = calculateMaterialsCost(materials);
       let notes = document.getElementById('form-wo-notes').value.trim();
       if (materials && !notes.includes('[Barang:')) {
         notes = (notes ? notes + ' ' : '') + `[Barang: ${materials}]`;
+      }
+      if (materialCost > 0 && !notes.includes('[Cost Material:')) {
+        notes = (notes ? notes + ' ' : '') + `[Cost Material: Rp ${materialCost.toLocaleString('id-ID')}]`;
       }
 
       const orderDate = document.getElementById('form-wo-date').value;
@@ -7815,7 +8131,7 @@
       if (!tbody) return;
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-outline">Tidak ada barang operasional yang sesuai filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-outline">Tidak ada barang operasional yang sesuai filter.</td></tr>`;
         return;
       }
 
@@ -7829,12 +8145,23 @@
             : `<span class="px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container text-[10.5px] font-bold mr-1">Work Order</span>`
         ).join('');
 
+        const matInfo = lookupMaterialItem(item.name);
+        const unitPriceHtml = matInfo.unitPrice > 0
+          ? `<span class="font-semibold text-on-surface">Rp ${matInfo.unitPrice.toLocaleString('id-ID')}</span><span class="text-[10.5px] text-outline">/${matInfo.catalogItem?.unit || 'Pcs'}</span>`
+          : `<span class="text-[11px] text-outline italic">Belum ada di katalog</span>`;
+        const totalCostVal = matInfo.unitPrice > 0 ? Math.round(matInfo.unitPrice * item.count) : 0;
+        const totalCostHtml = totalCostVal > 0
+          ? `<span class="font-bold text-primary">Rp ${totalCostVal.toLocaleString('id-ID')}</span>`
+          : `<span class="text-outline">—</span>`;
+
         tr.innerHTML = `
           <td class="py-3 px-4 text-center font-mono font-bold text-primary">#${idx + 1}</td>
           <td class="py-3 px-4 font-bold text-on-surface">${item.name}</td>
           <td class="py-3 px-4 text-center">
             <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[12px]">${item.count}x</span>
           </td>
+          <td class="py-3 px-4 text-right">${unitPriceHtml}</td>
+          <td class="py-3 px-4 text-right">${totalCostHtml}</td>
           <td class="py-3 px-4">${srcBadges}</td>
           <td class="py-3 px-4">
             <div class="font-medium text-on-surface text-[12px]">${[...item.locations].join(', ')}</div>
@@ -7914,6 +8241,8 @@
       });
       initDynamicDates();
       initCustomDepartments();
+      initCustomJobCategories();
+      loadMaterialCatalogLocalOrApi();
       initDailyActivityRows(10);
       loadAllData();
     });

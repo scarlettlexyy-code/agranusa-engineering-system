@@ -22,6 +22,7 @@ const ALL_SCHEMAS = {
   ASSETS: ['asset_id', 'asset_name', 'category', 'model', 'serial_number', 'location_id', 'purchase_date', 'purchase_cost', 'useful_life_years', 'status', 'notes', 'created_at', 'updated_at'],
   ASSET_REPAIRS: ['repair_id', 'asset_id', 'asset_name', 'location_id', 'damage_description', 'reported_date', 'repaired_date', 'repaired_by_type', 'repaired_by_name', 'repair_cost', 'status', 'notes', 'created_at'],
   PREVENTIVE_MAINTENANCE: ['pm_id', 'pm_name', 'category', 'location_id', 'asset_name', 'frequency', 'scheduled_date', 'last_done_date', 'pic_technician', 'status', 'notes', 'created_at', 'updated_at'],
+  MATERIAL_CATALOG: ['material_id', 'material_name', 'unit', 'unit_price', 'category', 'notes', 'created_at', 'updated_at'],
   MONTHLY_REPORTS: ['report_id', 'reporting_period', 'report_status', 'generated_at', 'generated_by', 'pdf_file_reference', 'data_version'],
   EVALUATION_RESULTS: ['evaluation_id', 'reporting_period', 'evaluation_category', 'title', 'finding', 'actual_value', 'comparison_value', 'severity', 'recommendation', 'generated_at'],
   AUDIT_LOG: ['audit_id', 'user_id', 'action', 'entity_type', 'entity_id', 'previous_value', 'new_value', 'timestamp']
@@ -84,8 +85,8 @@ function ensureTab(tabName) {
 function ensureAllNewTabs() {
   const cache = CacheService.getScriptCache();
   if (cache.get('tabs_verified_v2')) return;
-  ['ENERGY_LISTRIK', 'ENERGY_AIR', 'ENERGY_FUEL', 'ENERGY_GAS', 'WORK_ORDERS', 'OPEX_DAILY', 'ASSETS', 'ASSET_REPAIRS', 'PREVENTIVE_MAINTENANCE'].forEach(t => ensureTab(t));
-  cache.put('tabs_verified_v2', '1', 21600);
+  ['ENERGY_LISTRIK', 'ENERGY_AIR', 'ENERGY_FUEL', 'ENERGY_GAS', 'WORK_ORDERS', 'OPEX_DAILY', 'ASSETS', 'ASSET_REPAIRS', 'PREVENTIVE_MAINTENANCE', 'MATERIAL_CATALOG'].forEach(t => ensureTab(t));
+  cache.put('tabs_verified_v3', '1', 21600);
 }
 
 function getTableData(tabName) {
@@ -329,6 +330,7 @@ function dispatchAction(action, payload) {
         assets: { data: getTableData('ASSETS') },
         assetRepairs: { data: getTableData('ASSET_REPAIRS') },
         preventiveMaintenance: { data: getTableData('PREVENTIVE_MAINTENANCE') },
+        materialCatalog: { data: getTableData('MATERIAL_CATALOG') },
         opexDaily: {
           kpis: {
             totalAmount: opexTotal,
@@ -657,6 +659,53 @@ function dispatchAction(action, payload) {
         updated_at: now
       });
       return { success: true, message: `Jadwal PM ${pmId} berhasil diperbarui.` };
+    }
+
+    // ==========================================
+    // 3C. MATERIAL CATALOG MODULE (KATALOG BARANG & HARGA)
+    // ==========================================
+    case 'material.list': {
+      const data = getTableData('MATERIAL_CATALOG');
+      return {
+        success: true,
+        data: data.sort((a, b) => String(a.material_name || '').localeCompare(String(b.material_name || '')))
+      };
+    }
+
+    case 'material.create': {
+      const matId = 'MAT-' + Utilities.getUuid().substring(0, 5).toUpperCase();
+      const newMat = {
+        material_id: matId,
+        material_name: payload.material_name || 'Barang Baru',
+        unit: payload.unit || 'Pcs',
+        unit_price: parseFloat(payload.unit_price) || 0,
+        category: payload.category || 'Umum',
+        notes: payload.notes || '',
+        created_at: now,
+        updated_at: now
+      };
+      appendTableRow('MATERIAL_CATALOG', newMat);
+      return { success: true, message: `Barang "${newMat.material_name}" berhasil ditambahkan ke katalog!`, data: newMat };
+    }
+
+    case 'material.delete': {
+      const matId = payload.material_id;
+      if (!matId) throw new Error("ID Barang diperlukan.");
+      const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('MATERIAL_CATALOG');
+      if (sheet && sheet.getLastRow() > 1) {
+        const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+        const idIdx = headers.indexOf('material_id');
+        if (idIdx !== -1) {
+          const vals = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
+          for (let i = vals.length - 1; i >= 0; i--) {
+            if (String(vals[i][0]) === String(matId)) {
+              sheet.deleteRow(i + 2);
+              break;
+            }
+          }
+        }
+      }
+      return { success: true, message: `Barang ${matId} dihapus dari katalog.` };
     }
 
     // ==========================================
